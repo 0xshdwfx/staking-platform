@@ -143,6 +143,20 @@ These trade-offs are intentional for this Sepolia portfolio demonstration. The F
 
 ---
 
+## Security
+
+### Post-mortems
+
+| Issue                                                           | Severity | Status |
+| --------------------------------------------------------------- | -------- | ------ |
+| [Reward formula overpaid by ~86,400×](docs/BugRewardFormula.md) | High     | Fixed  |
+
+Found during review: the reward formula divided by `365` instead of
+`365 days`, paying ~86,400× the advertised 10% APR. The write-up covers
+the root cause, why the tests missed it, how it was proven, and the fix.
+
+---
+
 ## Risk Disclaimer
 
 ⚠️ **Before using this platform, please understand:**
