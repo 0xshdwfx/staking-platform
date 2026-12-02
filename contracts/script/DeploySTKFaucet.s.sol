@@ -6,8 +6,7 @@ import {STKFaucet} from "../src/STKFaucet.sol";
 import {console} from "forge-std/console.sol";
 
 contract DeploySTKFaucetScript is Script {
-    address public constant STAKING_TOKEN =
-        0xd0Db12859F3200e7b947b823F10dc7A460328C03;
+    address public constant STAKING_TOKEN = 0xd0Db12859F3200e7b947b823F10dc7A460328C03;
 
     uint256 public constant CLAIM_AMOUNT = 10e18;
 
