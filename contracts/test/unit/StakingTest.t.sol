@@ -21,7 +21,7 @@ contract StakingTest is Test {
     uint256 public constant USER_EMERGENCY_WITHDRAWAL_AMOUNT = 2e18;
     uint256 public constant TIME_ELAPSED_ONE_DAY = 1 days;
     uint256 public constant TIME_ELAPSED_ONE_YEAR = 365 days;
-    uint256 public constant DAILY_REWARD_RATE = 1e17;
+    uint256 public constant ANNUAL_RATE = 1e17;
     uint256 public constant EXCESSIVE_REWARD_RATE = 3e17;
     uint256 public constant NEW_REWARD_RATE = 2e17;
 
@@ -566,7 +566,7 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + 1 days);
 
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * DAILY_REWARD_RATE) / (365 days * 1e18);
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE) / (365 days * 1e18);
         uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
 
         vm.stopPrank();
@@ -584,7 +584,7 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + 365 days);
 
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * DAILY_REWARD_RATE) / (365 days * 1e18);
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (365 days * 1e18);
         uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
 
         vm.stopPrank();
@@ -612,9 +612,9 @@ contract StakingTest is Test {
         vm.warp(block.timestamp + 365 days);
 
         uint256 returnedReward = staking.calculateReward(user);
-        uint256 expectedRWT = 1e17;
+        uint256 expectedRwt = 1e17;
 
-        assertEq(returnedReward, expectedRWT, "1 year staked should earn 10% APR");
+        assertEq(returnedReward, expectedRwt, "1 year staked should earn 10% APR");
     }
 
     ////////////////////////
@@ -631,10 +631,10 @@ contract StakingTest is Test {
         staking.setRewardRate(EXCESSIVE_REWARD_RATE);
     }
 
-    function testDailyRewardRateIsSetToNewRate() public {
+    function testAnnualRewardRateIsSetToNewRate() public {
         staking.setRewardRate(NEW_REWARD_RATE);
 
-        uint256 dailyRewardRateAfterRateChange = staking.getDailyRewardRate();
+        uint256 dailyRewardRateAfterRateChange = staking.getAnnualRewardRate();
 
         assertEq(
             dailyRewardRateAfterRateChange,

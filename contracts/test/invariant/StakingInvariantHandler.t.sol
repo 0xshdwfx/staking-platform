@@ -6,22 +6,22 @@ import {Staking} from "../../src/Staking.sol";
 import {StakingToken} from "../../src/StakingToken.sol";
 
 contract StakingInvariantHandler is Test {
-    Staking internal immutable staking;
-    StakingToken internal immutable stakingToken;
-    address internal immutable user;
+    Staking internal immutable STAKING;
+    StakingToken internal immutable STAKING_TOKEN;
+    address internal immutable USER;
 
     constructor(Staking _staking, StakingToken _stakingToken, address _user) {
-        staking = _staking;
-        stakingToken = _stakingToken;
-        user = _user;
+        STAKING = _staking;
+        STAKING_TOKEN = _stakingToken;
+        USER = _user;
     }
 
     function stake(uint256 amount) external {
-        if (staking.emergencyWithdrawn(user)) {
+        if (STAKING.emergencyWithdrawn(USER)) {
             return;
         }
 
-        uint256 userBalance = stakingToken.balanceOf(user);
+        uint256 userBalance = STAKING_TOKEN.balanceOf(USER);
 
         if (userBalance == 0) {
             return;
@@ -29,12 +29,12 @@ contract StakingInvariantHandler is Test {
 
         amount = bound(amount, 1, userBalance);
 
-        vm.prank(user);
-        staking.stake(amount);
+        vm.prank(USER);
+        STAKING.stake(amount);
     }
 
     function unstake(uint256 amount) external {
-        Staking.UserInfo memory userInfo = staking.getUserInfo(user);
+        Staking.UserInfo memory userInfo = STAKING.getUserInfo(USER);
 
         if (userInfo.stakedAmount == 0) {
             return;
@@ -42,22 +42,22 @@ contract StakingInvariantHandler is Test {
 
         amount = bound(amount, 1, userInfo.stakedAmount);
 
-        vm.prank(user);
-        staking.unstake(amount);
+        vm.prank(USER);
+        STAKING.unstake(amount);
     }
 
     function emergencyWithdraw() external {
-        if (staking.emergencyWithdrawn(user)) {
+        if (STAKING.emergencyWithdrawn(USER)) {
             return;
         }
 
-        Staking.UserInfo memory userInfo = staking.getUserInfo(user);
+        Staking.UserInfo memory userInfo = STAKING.getUserInfo(USER);
 
         if (userInfo.stakedAmount == 0) {
             return;
         }
 
-        vm.prank(user);
-        staking.emergencyWithdrawal(userInfo.stakedAmount);
+        vm.prank(USER);
+        STAKING.emergencyWithdrawal(userInfo.stakedAmount);
     }
 }

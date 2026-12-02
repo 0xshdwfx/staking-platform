@@ -46,7 +46,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @dev Despite the historical variable name, this value is annual rather
      *      than daily. `1e17` represents a 10% annual reward rate.
      */
-    uint256 public dailyRewardRate = 1e17;
+    uint256 public annualRate = 1e17;
     uint256 private constant MAX_REWARD_RATE = 2e17; // 20% annual reward rate - 0.2 * 1e18 = 2e17
 
     mapping(address => UserInfo) public userInfo;
@@ -272,7 +272,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @notice Calculates accrued rewards for a user based on stake amount and time elapsed.
      * @param _user The address of the user.
      * @return Reward amount in wei earned since last calculation.
-     * @dev Uses 10% APY with formula: (stakedAmount × timeElapsed × rate) / (365 days × 1e18).
+     * @dev Uses 10% APR with formula: (stakedAmount × timeElapsed × rate) / (365 days × 1e18).
      *      Multiplies before dividing to preserve precision.
      * @custom:error Staking__InvalidUserAddress if _user is address(0).
      */
@@ -284,7 +284,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         // time elapsed since last reward calculation
         uint256 timeElapsed = block.timestamp - user.lastRewardTime;
 
-        uint256 reward = (user.stakedAmount * timeElapsed * dailyRewardRate) / (365 days * 1e18);
+        uint256 reward = (user.stakedAmount * timeElapsed * annualRate) / (365 days * 1e18);
 
         return reward;
     }
@@ -292,7 +292,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     /**
      * @notice Update the annual reward rate (owner only).
      * @param newRate newRate The new annual reward rate in 18-decimal fixed-point format.
-     *                For example, `1e17` represents 10% APY.).
+     *                For example, `1e17` represents 10% APR.).
      * @dev The new rate is applied to all reward accrual that has not yet been
      *      checkpointed for each user. Consequently, changing the rate can affect
      *      rewards accrued before the update if those rewards have not already
@@ -307,7 +307,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     function setRewardRate(uint256 newRate) external onlyOwner {
         if (newRate == 0 || newRate > MAX_REWARD_RATE) revert Staking__ExcessiveRewardRate();
 
-        dailyRewardRate = newRate;
+        annualRate = newRate;
 
         emit RewardRateUpdate(newRate);
     }
@@ -340,7 +340,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         return totalStaked;
     }
 
-    function getDailyRewardRate() external view returns (uint256) {
-        return dailyRewardRate;
+    function getAnnualRewardRate() external view returns (uint256) {
+        return annualRate;
     }
 }
