@@ -1,5 +1,7 @@
 # Staking Platform
 
+[![CI](https://github.com/0xshdwfx/staking-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/0xshdwfx/staking-platform/actions/workflows/ci.yml)
+
 A full-stack ERC-20 staking platform deployed on Sepolia, built with Solidity, Foundry, Next.js, and Wagmi.
 
 **Live Site:** [Staking Platform](https://staking-platform.0xs.to/)
