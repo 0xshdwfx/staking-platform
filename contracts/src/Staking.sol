@@ -272,7 +272,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @notice Calculates accrued rewards for a user based on stake amount and time elapsed.
      * @param _user The address of the user.
      * @return Reward amount in wei earned since last calculation.
-     * @dev Uses 10% APY with formula: (stakedAmount × timeElapsed × rate) / (365 × 1e18).
+     * @dev Uses 10% APY with formula: (stakedAmount × timeElapsed × rate) / (365 days × 1e18).
      *      Multiplies before dividing to preserve precision.
      * @custom:error Staking__InvalidUserAddress if _user is address(0).
      */
@@ -284,7 +284,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         // time elapsed since last reward calculation
         uint256 timeElapsed = block.timestamp - user.lastRewardTime;
 
-        uint256 reward = (user.stakedAmount * timeElapsed * dailyRewardRate) / (365 * 1e18);
+        uint256 reward = (user.stakedAmount * timeElapsed * dailyRewardRate) / (365 days * 1e18);
 
         return reward;
     }
