@@ -604,6 +604,19 @@ contract StakingTest is Test {
         assertEq(returnedReward, 0, "calculateReward should return 0 for a user who has staked zero");
     }
 
+    function testCalculateRewardsEarnsTenPercentApr() public {
+        vm.prank(user);
+
+        staking.stake(USER_STAKE_AMOUNT);
+
+        vm.warp(block.timestamp + 365 days);
+
+        uint256 returnedReward = staking.calculateReward(user);
+        uint256 expectedRWT = 1e17;
+
+        assertEq(returnedReward, expectedRWT, "1 year staked should earn 10% APR");
+    }
+
     ////////////////////////
     //// SetRewardRate ////
     //////////////////////
