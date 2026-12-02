@@ -566,7 +566,7 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + 1 days);
 
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * DAILY_REWARD_RATE) / (365 * 1e18);
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * DAILY_REWARD_RATE) / (365 days * 1e18);
         uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
 
         vm.stopPrank();
@@ -584,7 +584,7 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + 365 days);
 
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * DAILY_REWARD_RATE) / (365 * 1e18);
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * DAILY_REWARD_RATE) / (365 days * 1e18);
         uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
 
         vm.stopPrank();
@@ -659,7 +659,7 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
-        uint256 expectedReward = (USER_STAKE_AMOUNT * 2 days * NEW_REWARD_RATE) / (365 * 1e18);
+        uint256 expectedReward = (USER_STAKE_AMOUNT * 2 days * NEW_REWARD_RATE) / (365 days * 1e18);
 
         assertEq(
             staking.calculateReward(user), expectedReward, "the current rate applies to the full uncheckpointed period"
