@@ -29,8 +29,8 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
     struct UserInfo {
         uint256 stakedAmount;
-        uint256 lastRewardTime;
         uint256 pendingRewards;
+        uint256 rewardPerTokenPaid;
     }
 
     ////////////////////////
@@ -43,11 +43,12 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     uint256 public totalStaked;
     /**
      * @notice Global annual reward rate in 18-decimal fixed-point format.
-     * @dev Despite the historical variable name, this value is annual rather
-     *      than daily. `1e17` represents a 10% annual reward rate.
+     * @dev `1e17` represents a 10% annual reward rate.
      */
     uint256 public annualRate = 1e17;
     uint256 private constant MAX_REWARD_RATE = 2e17; // 20% annual reward rate - 0.2 * 1e18 = 2e17
+    uint256 public rewardPerTokenStored;
+    uint256 public lastUpdateTime;
 
     mapping(address => UserInfo) public userInfo;
     mapping(address => bool) public emergencyWithdrawn;
@@ -204,6 +205,14 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
         // emit event
         emit RewardClaimed(msg.sender, rewardAmount);
+    }
+
+    function rewardPerToken() public view returns (uint256) {
+        if (totalStaked == 0) {
+            return rewardPerTokenStored;
+        }
+
+        return rewardPerTokenStored + (annualRate * (block.timestamp - lastUpdateTime) / 365 days);
     }
 
     /**
