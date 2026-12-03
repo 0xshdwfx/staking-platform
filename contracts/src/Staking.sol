@@ -78,6 +78,22 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     error Staking__ExcessiveRewardRate();
     error Staking__AmountToWithdrawExceedsStakedAmount();
 
+    /////////////////
+    /// Modifiers ///
+    /////////////////
+
+    modifier updateReward(address _user) {
+        rewardPerTokenStored = rewardPerToken();
+        lastUpdateTime = block.timestamp;
+
+        if (_user != address(0)) {
+            UserInfo storage user = userInfo[_user];
+            user.pendingRewards = earned(_user);
+            user.rewardPerTokenPaid = rewardPerTokenStored;
+        }
+        _;
+    }
+
     ///////////////////
     /// Constructor ///
     ///////////////////
