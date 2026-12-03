@@ -235,6 +235,12 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         return user.pendingRewards;
     }
 
+    function earned(address _user) public view returns (uint256) {
+        UserInfo memory user = userInfo[_user];
+
+        return user.pendingRewards + (user.stakedAmount * (rewardPerToken() - user.rewardPerTokenPaid)) / 1e18;
+    }
+
     /**
      * @notice Performs a full emergency withdrawal of the caller's staked tokens.
      * @param amount The caller's complete staked balance.
