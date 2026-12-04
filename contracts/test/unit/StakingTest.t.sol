@@ -75,21 +75,16 @@ contract StakingTest is Test {
     }
 
     function testIfPendingRewardsAreStoredIfUserIsAlreadyStaking() public {
-        // first stake
-        vm.prank(user);
-        staking.stake(USER_STAKE_AMOUNT); // 1 token
-
-        // advance the time
-        vm.warp(block.timestamp + 1 days); // 1 = 1 day
-
-        // calculate expected reward before second stake
-        uint256 expectedReward = staking.calculateReward(user);
-
-        // second stake
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        // check pending rewards
+        vm.warp(block.timestamp + 1 days);
+
+        uint256 expectedReward = staking.earned(user);
+
+        vm.prank(user);
+        staking.stake(USER_STAKE_AMOUNT);
+
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
         assertEq(userInfo.pendingRewards, expectedReward);
     }
@@ -374,17 +369,11 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    /////////////////////////
-    //// PendingRewards ////
-    //////////////////////
+    /////////////////
+    //// Earned ////
+    ////////////////
 
-    function testPendingRewardsRevertsIfUserDoesNotExist() public {
-        vm.prank(user);
-        vm.expectRevert(Staking.Staking__InvalidUserAddress.selector);
-        staking.pendingRewards(address(0));
-    }
-
-    function testPendingRewardsReturnsStoredAmount() public {
+    function testEarnedEqualsStoredPendingRewardsRightAfterSettlement() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -394,24 +383,24 @@ contract StakingTest is Test {
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
         uint256 userPendingRewards = userInfo.pendingRewards;
 
-        uint256 pendingRewardsReturnedAmount = staking.pendingRewards(user);
+        uint256 earnedAmount = staking.earned(user);
 
         vm.stopPrank();
 
         assertEq(
-            pendingRewardsReturnedAmount,
+            earnedAmount,
             userPendingRewards,
-            "pendingRewards() should return the same amount as stored in user info"
+            "earned() should equal stored pendingRewards when no time has passed since settlement"
         );
     }
 
-    function testPendingRewardsReturnsZeroWhenUserHasNoStake() public view {
-        uint256 pendingRewardsReturnedAmount = staking.pendingRewards(user);
+    function testEarnedReturnsZeroWhenUserHasNoStake() public view {
+        uint256 earnedAmount = staking.earned(user);
 
-        assertEq(pendingRewardsReturnedAmount, 0, "pendingRewards() should return 0 for a user with no stake");
+        assertEq(earnedAmount, 0, "earned() should return 0 for a user with no stake");
     }
 
-    /////////////////////////////
+    //////////////////////////////
     //// EmergencyWithdrawal ////
     ////////////////////////////
 

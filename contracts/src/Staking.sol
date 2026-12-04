@@ -82,7 +82,6 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
     error Staking__InvalidTokenAddress();
     error Staking__InvalidStakeAmount();
-    error Staking__InvalidUserAddress();
     error Staking__AmountToUnstakeExceedsStakedAmount();
     error Staking__CannotClaimAfterEmergencyWithdraw();
     error Staking__EmergencyWithdrawalMustBeFullStake();
