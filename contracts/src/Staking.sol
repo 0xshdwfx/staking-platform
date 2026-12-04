@@ -27,6 +27,13 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     //// Types ////
     ///////////////
 
+    /**
+     * @notice Per-user staking position and reward checkpoint.
+     * @param stakedAmount Tokens currently staked by the user, in token wei.
+     * @param pendingRewards Rewards settled but not yet claimed, in RWT wei.
+     * @param rewardPerTokenPaid Value of the reward-per-token accumulator at the
+     *        user's last settlement, scaled by 1e18.
+     */
     struct UserInfo {
         uint256 stakedAmount;
         uint256 pendingRewards;
@@ -47,7 +54,13 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      */
     uint256 public annualRate = 1e17;
     uint256 private constant MAX_REWARD_RATE = 2e17; // 20% annual reward rate - 0.2 * 1e18 = 2e17
+    /**
+     * @notice Accumulated reward per staked token, scaled by 1e18, as of `lastUpdateTime`.
+     */
     uint256 public rewardPerTokenStored;
+    /**
+     * @notice Timestamp at which `rewardPerTokenStored` was last updated.
+     */
     uint256 public lastUpdateTime;
 
     mapping(address => UserInfo) public userInfo;
@@ -82,6 +95,12 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     /// Modifiers ///
     /////////////////
 
+    /**
+     * @notice Settles global and per-user reward accounting before the function body runs.
+     * @param _user The account to settle, or address(0) to update only the global accumulator.
+     * @dev Must run before any change to `stakedAmount`, `totalStaked` or `annualRate`,
+     *      so that past accrual is recorded at the old values.
+     */
     modifier updateReward(address _user) {
         rewardPerTokenStored = rewardPerToken();
         lastUpdateTime = block.timestamp;
@@ -149,12 +168,13 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     }
 
     /**
-     * @notice Unstake tokens.
-     * @param amount Amount of staking tokens to unstake.
-     * @dev Calculates pending reward, removes stake, and updates balances.
-     *      Protected by reentrancy guard and pausable modifier.
-     * @custom:error Staking__InvalidStakeAmount if amount == 0.
-     * @custom:error Staking__AmountToUnstakeExceedsStakedAmount if unstake amount is greater than staked amount.
+     * @notice Unstakes tokens and returns them to the caller.
+     * @param amount Amount of staking tokens to unstake, in token wei.
+     * @dev Rewards accrued up to this call are settled into `pendingRewards` by
+     *      `updateReward` before the stake is reduced. Not callable while paused.
+     * @custom:error Staking__InvalidStakeAmount if `amount` is zero.
+     * @custom:error Staking__AmountToUnstakeExceedsStakedAmount if `amount` exceeds
+     *               the caller's staked balance.
      */
     function unstake(uint256 amount) external whenNotPaused nonReentrant updateReward(msg.sender) {
         // validate to ensure amount to unstake is not 0
@@ -177,11 +197,13 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     }
 
     /**
-     * @notice Claim accrued rewards from staking.
-     * @dev Validates that pending rewards exist, mints reward tokens to the user,
-     *      clears pending rewards balance, and resets the reward calculation timer.
-     *      Protected by reentrancy guard and pausable modifier.
-     * @custom:error Staking__RewardAmountIsZero if pendingRewards == 0.
+     * @notice Claims all of the caller's accrued rewards.
+     * @dev `updateReward` first settles rewards up to this call into `pendingRewards`,
+     *      which are then minted to the caller and reset to zero. Remains callable
+     *      while paused.
+     * @custom:error Staking__CannotClaimAfterEmergencyWithdraw if the caller
+     *               previously completed an emergency withdrawal.
+     * @custom:error Staking__RewardAmountIsZero if the caller has no rewards to claim.
      */
     function claimReward() external nonReentrant updateReward(msg.sender) {
         // prevent claiming after emergency withdrawal
@@ -203,6 +225,12 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         emit RewardClaimed(msg.sender, rewardAmount);
     }
 
+    /**
+     * @notice Returns the current reward-per-token accumulator, scaled by 1e18.
+     * @dev Returns the stored value when nothing is staked, so the accumulator does not
+     *      grow while the pool is empty (and does not jump from `lastUpdateTime == 0`
+     *      on the first stake).
+     */
     function rewardPerToken() public view returns (uint256) {
         if (totalStaked == 0) {
             return rewardPerTokenStored;
@@ -211,6 +239,11 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         return rewardPerTokenStored + (annualRate * (block.timestamp - lastUpdateTime) / 365 days);
     }
 
+    /**
+     * @notice Returns the total unclaimed rewards of `_user`, in RWT wei.
+     * @param _user The account to query.
+     * @dev pendingRewards + stakedAmount * (rewardPerToken() - rewardPerTokenPaid) / 1e18.
+     */
     function earned(address _user) public view returns (uint256) {
         UserInfo memory user = userInfo[_user];
 
@@ -222,6 +255,8 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @param amount The caller's complete staked balance.
      * @dev Emergency withdrawal bypasses the pause mechanism and forfeits all
      *      pending rewards. Partial emergency withdrawals are not permitted.
+     *      It deliberately does not use `updateReward`, so users can always recover
+     *      their stake even if the reward accounting is faulty.
      *      After emergency withdrawal, the caller cannot claim rewards or create
      *      a new staking position under the current contract design.
      * @custom:error Staking__InvalidStakeAmount if `amount` is zero.
@@ -259,17 +294,12 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     }
 
     /**
-     * @notice Update the annual reward rate (owner only).
-     * @param newRate newRate The new annual reward rate in 18-decimal fixed-point format.
-     *                For example, `1e17` represents 10% APR.).
-     * @dev The new rate is applied to all reward accrual that has not yet been
-     *      checkpointed for each user. Consequently, changing the rate can affect
-     *      rewards accrued before the update if those rewards have not already
-     *      been stored through a state-changing interaction.
-     *
-     *      This implementation does not provide strict future-only rate changes.
-     *      A future-only rate model would require checkpointing or a global
-     *      reward-per-token accounting redesign.
+     * @notice Updates the annual reward rate (owner only).
+     * @param newRate The new annual reward rate in 18-decimal fixed-point format.
+     *        For example, `1e17` represents 10% APR.
+     * @dev `updateReward(address(0))` records all accrual up to this call at the
+     *      old rate before the new rate is set, so rate changes apply only from
+     *      this point forward.
      * @custom:error Staking__ExcessiveRewardRate if `newRate` is zero or exceeds
      *               the maximum permitted annual reward rate.
      */
