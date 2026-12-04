@@ -129,7 +129,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      *               previously completed an emergency withdrawal.
      * @custom:error Staking__InvalidStakeAmount if `amount` is zero.
      */
-    function stake(uint256 amount) external whenNotPaused nonReentrant {
+    function stake(uint256 amount) external whenNotPaused nonReentrant updateReward(msg.sender) {
         if (emergencyWithdrawn[msg.sender]) {
             revert Staking__CannotStakeAfterEmergencyWithdraw();
         }
@@ -139,12 +139,6 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         }
 
         UserInfo storage user = userInfo[msg.sender];
-
-        if (user.stakedAmount > 0) {
-            user.pendingRewards += calculateReward(msg.sender);
-        }
-
-        user.lastRewardTime = block.timestamp;
 
         STAKING_TOKEN.safeTransferFrom(msg.sender, address(this), amount);
 
@@ -162,7 +156,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @custom:error Staking__InvalidStakeAmount if amount == 0.
      * @custom:error Staking__AmountToUnstakeExceedsStakedAmount if unstake amount is greater than staked amount.
      */
-    function unstake(uint256 amount) external whenNotPaused nonReentrant {
+    function unstake(uint256 amount) external whenNotPaused nonReentrant updateReward(msg.sender) {
         // validate to ensure amount to unstake is not 0
         if (amount == 0) revert Staking__InvalidStakeAmount();
 
@@ -170,14 +164,6 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
         // validate to ensure user has enough staked before withdrawing
         if (amount > user.stakedAmount) revert Staking__AmountToUnstakeExceedsStakedAmount();
-
-        // calculate and store pending rewards if user already staking
-        if (user.stakedAmount > 0) {
-            user.pendingRewards += calculateReward(msg.sender);
-        }
-
-        // reset time
-        user.lastRewardTime = block.timestamp;
 
         // transfer users staked tokens from contract back to user
         STAKING_TOKEN.safeTransfer(msg.sender, amount);
@@ -197,14 +183,11 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      *      Protected by reentrancy guard and pausable modifier.
      * @custom:error Staking__RewardAmountIsZero if pendingRewards == 0.
      */
-    function claimReward() external nonReentrant {
+    function claimReward() external nonReentrant updateReward(msg.sender) {
         // prevent claiming after emergency withdrawal
         if (emergencyWithdrawn[msg.sender]) revert Staking__CannotClaimAfterEmergencyWithdraw();
 
         UserInfo storage user = userInfo[msg.sender];
-
-        // update the stored state before claiming
-        user.pendingRewards += calculateReward(msg.sender);
 
         // validate to ensure reward amount is not 0
         uint256 rewardAmount = user.pendingRewards;
@@ -216,9 +199,6 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         // clear pending rewards
         user.pendingRewards = 0;
 
-        // reset time
-        user.lastRewardTime = block.timestamp;
-
         // emit event
         emit RewardClaimed(msg.sender, rewardAmount);
     }
@@ -229,26 +209,6 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         }
 
         return rewardPerTokenStored + (annualRate * (block.timestamp - lastUpdateTime) / 365 days);
-    }
-
-    /**
-     * @notice View total pending rewards for a user.
-     * @param _user The user address to check.
-     * @return Total pending rewards in wei (stored + accrued since last calculation).
-     * @dev Includes both claimed-but-not-withdrawn rewards and newly accrued earnings.
-     * @custom:error Staking__InvalidUserAddress if _user is address(0).
-     */
-    function pendingRewards(address _user) external view returns (uint256) {
-        if (_user == address(0)) revert Staking__InvalidUserAddress();
-
-        UserInfo memory user = userInfo[_user];
-
-        // calculate and store pending rewards if user already staking
-        if (user.stakedAmount > 0) {
-            user.pendingRewards += calculateReward(_user);
-        }
-
-        return user.pendingRewards;
     }
 
     function earned(address _user) public view returns (uint256) {
@@ -289,7 +249,6 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
         user.stakedAmount = 0;
         user.pendingRewards = 0;
-        user.lastRewardTime = block.timestamp;
 
         totalStaked -= withdrawnAmount;
         emergencyWithdrawn[msg.sender] = true;
@@ -297,27 +256,6 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         STAKING_TOKEN.safeTransfer(msg.sender, withdrawnAmount);
 
         emit EmergencyWithdrawal(msg.sender, withdrawnAmount);
-    }
-
-    /**
-     * @notice Calculates accrued rewards for a user based on stake amount and time elapsed.
-     * @param _user The address of the user.
-     * @return Reward amount in wei earned since last calculation.
-     * @dev Uses 10% APR with formula: (stakedAmount × timeElapsed × rate) / (365 days × 1e18).
-     *      Multiplies before dividing to preserve precision.
-     * @custom:error Staking__InvalidUserAddress if _user is address(0).
-     */
-    function calculateReward(address _user) public view returns (uint256) {
-        if (_user == address(0)) revert Staking__InvalidUserAddress();
-
-        UserInfo memory user = userInfo[_user];
-
-        // time elapsed since last reward calculation
-        uint256 timeElapsed = block.timestamp - user.lastRewardTime;
-
-        uint256 reward = (user.stakedAmount * timeElapsed * annualRate) / (365 days * 1e18);
-
-        return reward;
     }
 
     /**
@@ -335,7 +273,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @custom:error Staking__ExcessiveRewardRate if `newRate` is zero or exceeds
      *               the maximum permitted annual reward rate.
      */
-    function setRewardRate(uint256 newRate) external onlyOwner {
+    function setRewardRate(uint256 newRate) external onlyOwner updateReward(address(0)) {
         if (newRate == 0 || newRate > MAX_REWARD_RATE) revert Staking__ExcessiveRewardRate();
 
         annualRate = newRate;
