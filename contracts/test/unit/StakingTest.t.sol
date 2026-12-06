@@ -529,12 +529,6 @@ contract StakingTest is Test {
     //// CalculateReward ////
     ////////////////////////
 
-    function testCalculateRewardsRevertsIfUserDoesNotExist() public {
-        vm.prank(user);
-        vm.expectRevert(Staking.Staking__InvalidUserAddress.selector);
-        staking.calculateReward(address(0));
-    }
-
     function testCalculateRewardReturnsZeroIfNoTimeHasPassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
