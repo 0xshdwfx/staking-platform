@@ -529,17 +529,15 @@ contract StakingTest is Test {
     //// CalculateReward ////
     ////////////////////////
 
-    function testCalculateRewardReturnsZeroIfNoTimeHasPassed() public {
+    function testEarnedReturnsZeroIfNoTimeHasPassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
+        uint256 earnedReturnedAmount = staking.earned(user);
 
         vm.stopPrank();
 
-        assertEq(
-            calculateRewardsReturnedAmount, 0, "calculateReward should return 0 when no time has elapsed since stake"
-        );
+        assertEq(earnedReturnedAmount, 0, "earned should return 0 when no time has elapsed since stake");
     }
 
     function testCalculateRewardsIsCorrectAfterOneDayHasPassed() public {
