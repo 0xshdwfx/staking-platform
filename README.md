@@ -120,11 +120,9 @@ Reward = (1 × 86,400 seconds × 0.1) / (31,536,000 seconds) ≈ 0.000274 RWT
 - You can claim rewards **anytime** without unstaking
 - Pending rewards are **preserved** when you unstake (only forfeited in emergency withdrawal)
 
-### Known Accounting Limitation
+### Reward Accounting
 
-`setRewardRate()` updates one global annual rate. User accrual is not checkpointed when the owner changes that rate. Consequently, when a user next reads or interacts with the contract, the new rate is applied to the entire period since their last checkpoint, including time elapsed before the rate update.
-
-This is an intentional simplification for this first Solidity and Foundry portfolio project, not a production-ready reward-accounting model. A production implementation should use rate-period checkpoints or global reward-per-token accounting so historical accrual remains tied to the rate active during each period. The behaviour is covered by the Foundry test `testRewardRateChangeAppliesToUncheckpointedAccrual()`.
+Rewards use global reward-per-token accounting (the Synthetix `StakingRewards` pattern). Every stake, unstake, claim and `setRewardRate()` call checkpoints accrued rewards first, so a rate change applies only from that moment forward. Time that has already passed keeps the rate that was active then. This is covered by the Foundry test `testRewardRateChangeDoesNotApplyRetroactively()`..
 
 ---
 
