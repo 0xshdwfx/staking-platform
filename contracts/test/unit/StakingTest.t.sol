@@ -540,22 +540,18 @@ contract StakingTest is Test {
         assertEq(earnedReturnedAmount, 0, "earned should return 0 when no time has elapsed since stake");
     }
 
-    function testCalculateRewardsIsCorrectAfterOneDayHasPassed() public {
+    function testEarnedIsCorrectAfterOneDayHasPassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
         vm.warp(block.timestamp + 1 days);
 
         uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE) / (365 days * 1e18);
-        uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
+        uint256 earnedReturnedAmount = staking.earned(user);
 
         vm.stopPrank();
 
-        assertEq(
-            calculateRewardsReturnedAmount,
-            reward,
-            "calculateReward should return correct amount after 1 day has elapsed"
-        );
+        assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 day has elapsed");
     }
 
     function testCalculateRewardsIsCorrectAfter365DaysHavePassed() public {
