@@ -15,6 +15,7 @@ contract StakingTest is Test {
 
     // test user
     address public user = makeAddr("user");
+    address public newUser = makeAddr("newUser");
     uint256 public constant STARTING_USER_BALANCE = 10e18;
     uint256 public constant USER_STAKE_AMOUNT = 1e18;
     uint256 public constant USER_UNSTAKE_AMOUNT = 1e18;
@@ -45,8 +46,16 @@ contract StakingTest is Test {
         bool success = stakingToken.transfer(user, STARTING_USER_BALANCE);
         if (!success) revert StakingTest__TransferFailed();
 
+        // transfer tokens from deployer to new user
+        bool newUserSuccess = stakingToken.transfer(newUser, STARTING_USER_BALANCE);
+        if (!newUserSuccess) revert StakingTest__TransferFailed();
+
         vm.prank(user);
         stakingToken.approve(address(staking), type(uint256).max);
+
+        vm.prank(newUser);
+        stakingToken.approve(address(staking), type(uint256).max);
+
         rewardToken.transferOwnership(address(staking));
     }
 
@@ -75,21 +84,16 @@ contract StakingTest is Test {
     }
 
     function testIfPendingRewardsAreStoredIfUserIsAlreadyStaking() public {
-        // first stake
-        vm.prank(user);
-        staking.stake(USER_STAKE_AMOUNT); // 1 token
-
-        // advance the time
-        vm.warp(block.timestamp + 1 days); // 1 = 1 day
-
-        // calculate expected reward before second stake
-        uint256 expectedReward = staking.calculateReward(user);
-
-        // second stake
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        // check pending rewards
+        vm.warp(block.timestamp + 1 days);
+
+        uint256 expectedReward = staking.earned(user);
+
+        vm.prank(user);
+        staking.stake(USER_STAKE_AMOUNT);
+
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
         assertEq(userInfo.pendingRewards, expectedReward);
     }
@@ -106,7 +110,7 @@ contract StakingTest is Test {
         assertEq(userPendingRewards, 0, "pendingRewards should return 0 on users first stake");
     }
 
-    function testLastRewardTimeIsResetAfterStake() public {
+    function testLastUpdateTimeIsResetAfterStake() public {
         // first stake
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
@@ -117,8 +121,7 @@ contract StakingTest is Test {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        Staking.UserInfo memory userInfo = staking.getUserInfo(user);
-        assertEq(userInfo.lastRewardTime, block.timestamp);
+        assertEq(staking.lastUpdateTime(), block.timestamp);
     }
 
     function testUserStakesExactAmount() public {
@@ -374,17 +377,11 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    /////////////////////////
-    //// PendingRewards ////
-    //////////////////////
+    /////////////////
+    //// Earned ////
+    ////////////////
 
-    function testPendingRewardsRevertsIfUserDoesNotExist() public {
-        vm.prank(user);
-        vm.expectRevert(Staking.Staking__InvalidUserAddress.selector);
-        staking.pendingRewards(address(0));
-    }
-
-    function testPendingRewardsReturnsStoredAmount() public {
+    function testEarnedEqualsStoredPendingRewardsRightAfterSettlement() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -394,24 +391,24 @@ contract StakingTest is Test {
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
         uint256 userPendingRewards = userInfo.pendingRewards;
 
-        uint256 pendingRewardsReturnedAmount = staking.pendingRewards(user);
+        uint256 earnedAmount = staking.earned(user);
 
         vm.stopPrank();
 
         assertEq(
-            pendingRewardsReturnedAmount,
+            earnedAmount,
             userPendingRewards,
-            "pendingRewards() should return the same amount as stored in user info"
+            "earned() should equal stored pendingRewards when no time has passed since settlement"
         );
     }
 
-    function testPendingRewardsReturnsZeroWhenUserHasNoStake() public view {
-        uint256 pendingRewardsReturnedAmount = staking.pendingRewards(user);
+    function testEarnedReturnsZeroWhenUserHasNoStake() public view {
+        uint256 earnedAmount = staking.earned(user);
 
-        assertEq(pendingRewardsReturnedAmount, 0, "pendingRewards() should return 0 for a user with no stake");
+        assertEq(earnedAmount, 0, "earned() should return 0 for a user with no stake");
     }
 
-    /////////////////////////////
+    //////////////////////////////
     //// EmergencyWithdrawal ////
     ////////////////////////////
 
@@ -541,77 +538,68 @@ contract StakingTest is Test {
     //// CalculateReward ////
     ////////////////////////
 
-    function testCalculateRewardsRevertsIfUserDoesNotExist() public {
-        vm.prank(user);
-        vm.expectRevert(Staking.Staking__InvalidUserAddress.selector);
-        staking.calculateReward(address(0));
-    }
-
-    function testCalculateRewardReturnsZeroIfNoTimeHasPassed() public {
+    function testEarnedReturnsZeroIfNoTimeHasPassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
+        uint256 earnedReturnedAmount = staking.earned(user);
 
         vm.stopPrank();
 
-        assertEq(
-            calculateRewardsReturnedAmount, 0, "calculateReward should return 0 when no time has elapsed since stake"
-        );
+        assertEq(earnedReturnedAmount, 0, "earned should return 0 when no time has elapsed since stake");
     }
 
-    function testCalculateRewardsIsCorrectAfterOneDayHasPassed() public {
+    function testEarnedIsCorrectAfterOneDayHasPassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
         vm.warp(block.timestamp + 1 days);
 
         uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE) / (365 days * 1e18);
-        uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
+        uint256 earnedReturnedAmount = staking.earned(user);
 
         vm.stopPrank();
 
-        assertEq(
-            calculateRewardsReturnedAmount,
-            reward,
-            "calculateReward should return correct amount after 1 day has elapsed"
-        );
+        assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 day has elapsed");
     }
 
-    function testCalculateRewardsIsCorrectAfter365DaysHavePassed() public {
+    function testEarnedIsCorrectAfter365DaysHavePassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
         vm.warp(block.timestamp + 365 days);
 
         uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (365 days * 1e18);
-        uint256 calculateRewardsReturnedAmount = staking.calculateReward(user);
+        uint256 earnedReturnedAmount = staking.earned(user);
 
         vm.stopPrank();
 
-        assertEq(
-            calculateRewardsReturnedAmount,
-            reward,
-            "calculateReward should return correct amount after 1 year has elapsed"
-        );
+        assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 year has elapsed");
     }
 
-    function testCalculateRewardsIsCorrectForUserWhoHasStakedAmountOfZero() public {
-        vm.prank(user);
+    function testEarnedIsCorrectForUserWhoHasStakedAmountOfZero() public {
+        vm.prank(newUser);
+        staking.stake(USER_STAKE_AMOUNT);
 
-        uint256 returnedReward = staking.calculateReward(user);
+        vm.warp(block.timestamp + 365 days);
 
-        assertEq(returnedReward, 0, "calculateReward should return 0 for a user who has staked zero");
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (365 days * 1e18);
+
+        uint256 newUserReturnedReward = staking.earned(newUser);
+        uint256 returnedReward = staking.earned(user);
+
+        assertEq(newUserReturnedReward, reward, "earned should return correct amount after 365 days have elapsed");
+        assertEq(returnedReward, 0, "earned should return 0 for a user who has staked zero and 365 days have elapsed");
     }
 
-    function testCalculateRewardsEarnsTenPercentApr() public {
+    function testEarnedEarnsTenPercentApr() public {
         vm.prank(user);
 
         staking.stake(USER_STAKE_AMOUNT);
 
         vm.warp(block.timestamp + 365 days);
 
-        uint256 returnedReward = staking.calculateReward(user);
+        uint256 returnedReward = staking.earned(user);
         uint256 expectedRwt = 1e17;
 
         assertEq(returnedReward, expectedRwt, "1 year staked should earn 10% APR");
@@ -643,14 +631,7 @@ contract StakingTest is Test {
         );
     }
 
-    /**
-     * @notice Documents the current simplified reward-rate semantics.
-     * @dev Because accrual is not checkpointed when the rate changes, the new
-     *      rate is applied to the full uncheckpointed period on the next read
-     *      or state-changing interaction. A production implementation should
-     *      use rate-period checkpoints or reward-per-token accounting instead.
-     */
-    function testRewardRateChangeAppliesToUncheckpointedAccrual() public {
+    function testRewardRateChangeDoesNotApplyRetroactively() public {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -659,10 +640,13 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
-        uint256 expectedReward = (USER_STAKE_AMOUNT * 2 days * NEW_REWARD_RATE) / (365 days * 1e18);
+        uint256 expectedReward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE) / (365 days * 1e18)
+            + (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * NEW_REWARD_RATE) / (365 days * 1e18);
 
         assertEq(
-            staking.calculateReward(user), expectedReward, "the current rate applies to the full uncheckpointed period"
+            staking.earned(user),
+            expectedReward,
+            "old rate should apply before the change and new rate after, not retroactively"
         );
     }
 
