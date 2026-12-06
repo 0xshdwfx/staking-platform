@@ -101,7 +101,7 @@ contract StakingTest is Test {
         assertEq(userPendingRewards, 0, "pendingRewards should return 0 on users first stake");
     }
 
-    function testLastRewardTimeIsResetAfterStake() public {
+    function testLastUpdateTimeIsResetAfterStake() public {
         // first stake
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
@@ -112,8 +112,7 @@ contract StakingTest is Test {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        Staking.UserInfo memory userInfo = staking.getUserInfo(user);
-        assertEq(userInfo.lastRewardTime, block.timestamp);
+        assertEq(staking.lastUpdateTime(), block.timestamp);
     }
 
     function testUserStakesExactAmount() public {
