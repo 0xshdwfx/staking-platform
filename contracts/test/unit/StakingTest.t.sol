@@ -46,8 +46,16 @@ contract StakingTest is Test {
         bool success = stakingToken.transfer(user, STARTING_USER_BALANCE);
         if (!success) revert StakingTest__TransferFailed();
 
+        // transfer tokens from deployer to new user
+        bool newUserSuccess = stakingToken.transfer(newUser, STARTING_USER_BALANCE);
+        if (!newUserSuccess) revert StakingTest__TransferFailed();
+
         vm.prank(user);
         stakingToken.approve(address(staking), type(uint256).max);
+
+        vm.prank(newUser);
+        stakingToken.approve(address(staking), type(uint256).max);
+
         rewardToken.transferOwnership(address(staking));
     }
 
