@@ -15,6 +15,7 @@ contract StakingTest is Test {
 
     // test user
     address public user = makeAddr("user");
+    address public newUser = makeAddr("newUser");
     uint256 public constant STARTING_USER_BALANCE = 10e18;
     uint256 public constant USER_STAKE_AMOUNT = 1e18;
     uint256 public constant USER_UNSTAKE_AMOUNT = 1e18;
@@ -568,12 +569,19 @@ contract StakingTest is Test {
         assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 year has elapsed");
     }
 
-    function testCalculateRewardsIsCorrectForUserWhoHasStakedAmountOfZero() public {
-        vm.prank(user);
+    function testEarnedIsCorrectForUserWhoHasStakedAmountOfZero() public {
+        vm.prank(newUser);
+        staking.stake(USER_STAKE_AMOUNT);
 
-        uint256 returnedReward = staking.calculateReward(user);
+        vm.warp(block.timestamp + 365 days);
 
-        assertEq(returnedReward, 0, "calculateReward should return 0 for a user who has staked zero");
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (365 days * 1e18);
+
+        uint256 newUserReturnedReward = staking.earned(newUser);
+        uint256 returnedReward = staking.earned(user);
+
+        assertEq(newUserReturnedReward, reward, "earned should return correct amount after 365 days have elapsed");
+        assertEq(returnedReward, 0, "earned should return 0 for a user who has staked zero and 365 days have elapsed");
     }
 
     function testCalculateRewardsEarnsTenPercentApr() public {
