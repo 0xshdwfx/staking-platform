@@ -425,7 +425,8 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE) / (TIME_ELAPSED_ONE_YEAR * 1e18);
+        // 1 × 0.1 ÷ 365 converted to wei
+        uint256 reward = 273972602739726;
         uint256 earnedReturnedAmount = staking.earned(user);
 
         vm.stopPrank();
