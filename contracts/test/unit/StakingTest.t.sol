@@ -385,7 +385,7 @@ contract StakingTest is Test {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
         staking.stake(USER_STAKE_AMOUNT);
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
@@ -406,6 +406,92 @@ contract StakingTest is Test {
         uint256 earnedAmount = staking.earned(user);
 
         assertEq(earnedAmount, 0, "earned() should return 0 for a user with no stake");
+    }
+
+    function testEarnedReturnsZeroIfNoTimeHasPassed() public {
+        vm.startPrank(user);
+        staking.stake(USER_STAKE_AMOUNT);
+
+        uint256 earnedReturnedAmount = staking.earned(user);
+
+        vm.stopPrank();
+
+        assertEq(earnedReturnedAmount, 0, "earned should return 0 when no time has elapsed since stake");
+    }
+
+    function testEarnedIsCorrectAfterOneDayHasPassed() public {
+        vm.startPrank(user);
+        staking.stake(USER_STAKE_AMOUNT);
+
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
+
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE) / (TIME_ELAPSED_ONE_YEAR * 1e18);
+        uint256 earnedReturnedAmount = staking.earned(user);
+
+        vm.stopPrank();
+
+        assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 day has elapsed");
+    }
+
+    function testEachStakerEarnsBasedOnOwnStake() public {
+        vm.prank(user);
+        staking.stake(3e18);
+
+        vm.prank(newUser);
+        staking.stake(1e18);
+
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
+
+        // 3 × 0.1 ÷ 365 converted to wei
+        uint256 userExpectedReward = 821917808219178;
+        // 1 × 0.1 ÷ 365 converted to wei
+        uint256 newUserExpectedReward = 273972602739726;
+
+        assertEq(staking.earned(user), userExpectedReward, "user should earn only on their own 3 token stake");
+
+        assertEq(staking.earned(newUser), newUserExpectedReward, "newUser should earn only on their own 1 token stake");
+    }
+
+    function testEarnedIsCorrectAfter365DaysHavePassed() public {
+        vm.startPrank(user);
+        staking.stake(USER_STAKE_AMOUNT);
+
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_YEAR);
+
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (TIME_ELAPSED_ONE_YEAR * 1e18);
+        uint256 earnedReturnedAmount = staking.earned(user);
+
+        vm.stopPrank();
+
+        assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 year has elapsed");
+    }
+
+    function testEarnedIsCorrectForUserWhoHasStakedAmountOfZero() public {
+        vm.prank(newUser);
+        staking.stake(USER_STAKE_AMOUNT);
+
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_YEAR);
+
+        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (TIME_ELAPSED_ONE_YEAR * 1e18);
+
+        uint256 newUserReturnedReward = staking.earned(newUser);
+        uint256 returnedReward = staking.earned(user);
+
+        assertEq(newUserReturnedReward, reward, "earned should return correct amount after 365 days have elapsed");
+        assertEq(returnedReward, 0, "earned should return 0 for a user who has staked zero and 365 days have elapsed");
+    }
+
+    function testEarnedEarnsTenPercentApr() public {
+        vm.prank(user);
+
+        staking.stake(USER_STAKE_AMOUNT);
+
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_YEAR);
+
+        uint256 returnedReward = staking.earned(user);
+        uint256 expectedRwt = 1e17;
+
+        assertEq(returnedReward, expectedRwt, "1 year staked should earn 10% APR");
     }
 
     //////////////////////////////
@@ -534,77 +620,6 @@ contract StakingTest is Test {
         assertTrue(staking.emergencyWithdrawn(user));
     }
 
-    //////////////////////////
-    //// CalculateReward ////
-    ////////////////////////
-
-    function testEarnedReturnsZeroIfNoTimeHasPassed() public {
-        vm.startPrank(user);
-        staking.stake(USER_STAKE_AMOUNT);
-
-        uint256 earnedReturnedAmount = staking.earned(user);
-
-        vm.stopPrank();
-
-        assertEq(earnedReturnedAmount, 0, "earned should return 0 when no time has elapsed since stake");
-    }
-
-    function testEarnedIsCorrectAfterOneDayHasPassed() public {
-        vm.startPrank(user);
-        staking.stake(USER_STAKE_AMOUNT);
-
-        vm.warp(block.timestamp + 1 days);
-
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE) / (365 days * 1e18);
-        uint256 earnedReturnedAmount = staking.earned(user);
-
-        vm.stopPrank();
-
-        assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 day has elapsed");
-    }
-
-    function testEarnedIsCorrectAfter365DaysHavePassed() public {
-        vm.startPrank(user);
-        staking.stake(USER_STAKE_AMOUNT);
-
-        vm.warp(block.timestamp + 365 days);
-
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (365 days * 1e18);
-        uint256 earnedReturnedAmount = staking.earned(user);
-
-        vm.stopPrank();
-
-        assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 year has elapsed");
-    }
-
-    function testEarnedIsCorrectForUserWhoHasStakedAmountOfZero() public {
-        vm.prank(newUser);
-        staking.stake(USER_STAKE_AMOUNT);
-
-        vm.warp(block.timestamp + 365 days);
-
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (365 days * 1e18);
-
-        uint256 newUserReturnedReward = staking.earned(newUser);
-        uint256 returnedReward = staking.earned(user);
-
-        assertEq(newUserReturnedReward, reward, "earned should return correct amount after 365 days have elapsed");
-        assertEq(returnedReward, 0, "earned should return 0 for a user who has staked zero and 365 days have elapsed");
-    }
-
-    function testEarnedEarnsTenPercentApr() public {
-        vm.prank(user);
-
-        staking.stake(USER_STAKE_AMOUNT);
-
-        vm.warp(block.timestamp + 365 days);
-
-        uint256 returnedReward = staking.earned(user);
-        uint256 expectedRwt = 1e17;
-
-        assertEq(returnedReward, expectedRwt, "1 year staked should earn 10% APR");
-    }
-
     ////////////////////////
     //// SetRewardRate ////
     //////////////////////
@@ -640,8 +655,9 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
-        uint256 expectedReward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE) / (365 days * 1e18)
-            + (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * NEW_REWARD_RATE) / (365 days * 1e18);
+        uint256 expectedReward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE)
+            / (TIME_ELAPSED_ONE_YEAR * 1e18) + (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * NEW_REWARD_RATE)
+            / (TIME_ELAPSED_ONE_YEAR * 1e18);
 
         assertEq(
             staking.earned(user),
