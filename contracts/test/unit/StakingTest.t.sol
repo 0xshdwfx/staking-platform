@@ -87,7 +87,7 @@ contract StakingTest is Test {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
         uint256 expectedReward = staking.earned(user);
 
@@ -102,7 +102,7 @@ contract StakingTest is Test {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
         uint256 userPendingRewards = userInfo.pendingRewards;
@@ -115,7 +115,7 @@ contract StakingTest is Test {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
         // second stake
         vm.prank(user);
@@ -309,7 +309,7 @@ contract StakingTest is Test {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
         staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
 
@@ -329,7 +329,7 @@ contract StakingTest is Test {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
         staking.stake(USER_STAKE_AMOUNT);
 
         uint256 userTokenBalanceBeforeClaiming = rewardToken.balanceOf(user);
@@ -347,7 +347,7 @@ contract StakingTest is Test {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
         staking.stake(USER_STAKE_AMOUNT);
 
         staking.claimReward();
@@ -363,7 +363,7 @@ contract StakingTest is Test {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
         staking.stake(USER_STAKE_AMOUNT);
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
@@ -657,9 +657,10 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
-        uint256 expectedReward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * ANNUAL_RATE)
-            / (TIME_ELAPSED_ONE_YEAR * 1e18) + (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_DAY * NEW_REWARD_RATE)
-            / (TIME_ELAPSED_ONE_YEAR * 1e18);
+        // 2 days added together - day 1 rate 1e17 (10%) - day 2 rate 2e17 (20%)
+        // day 1 = 1 * 0.1 * 1 / 365
+        // day 2 = 1 * 0.2 * 1 / 365
+        uint256 expectedReward = 273972602739726 + 547945205479452;
 
         assertEq(
             staking.earned(user),
