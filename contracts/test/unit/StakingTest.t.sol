@@ -22,7 +22,7 @@ contract StakingTest is Test {
     uint256 public constant USER_EMERGENCY_WITHDRAWAL_AMOUNT = 2e18;
     uint256 public constant TIME_ELAPSED_ONE_DAY = 1 days;
     uint256 public constant TIME_ELAPSED_ONE_YEAR = 365 days;
-    uint256 public constant ANNUAL_RATE = 1e17;
+    uint256 public constant ANNUAL_REWARD_RATE = 1e17;
     uint256 public constant EXCESSIVE_REWARD_RATE = 3e17;
     uint256 public constant NEW_REWARD_RATE = 2e17;
 
@@ -474,7 +474,8 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_YEAR);
 
-        uint256 reward = (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_RATE) / (TIME_ELAPSED_ONE_YEAR * 1e18);
+        uint256 reward =
+            (USER_STAKE_AMOUNT * TIME_ELAPSED_ONE_YEAR * ANNUAL_REWARD_RATE) / (TIME_ELAPSED_ONE_YEAR * 1e18);
 
         uint256 newUserReturnedReward = staking.earned(newUser);
         uint256 returnedReward = staking.earned(user);
@@ -639,12 +640,12 @@ contract StakingTest is Test {
     function testAnnualRewardRateIsSetToNewRate() public {
         staking.setRewardRate(NEW_REWARD_RATE);
 
-        uint256 dailyRewardRateAfterRateChange = staking.getAnnualRewardRate();
+        uint256 annualRewardRateAfterRateChange = staking.getAnnualRewardRate();
 
         assertEq(
-            dailyRewardRateAfterRateChange,
+            annualRewardRateAfterRateChange,
             NEW_REWARD_RATE,
-            "dailyRewardRate should be updated to the new rate after setRewardRate"
+            "annualRewardRate should be updated to the new rate after setRewardRate"
         );
     }
 

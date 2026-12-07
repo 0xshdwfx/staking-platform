@@ -52,7 +52,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @notice Global annual reward rate in 18-decimal fixed-point format.
      * @dev `1e17` represents a 10% annual reward rate.
      */
-    uint256 public annualRate = 1e17;
+    uint256 public annualRewardRate = 1e17;
     uint256 private constant MAX_REWARD_RATE = 2e17; // 20% annual reward rate - 0.2 * 1e18 = 2e17
     /**
      * @notice Accumulated reward per staked token, scaled by 1e18, as of `lastUpdateTime`.
@@ -97,7 +97,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     /**
      * @notice Settles global and per-user reward accounting before the function body runs.
      * @param _user The account to settle, or address(0) to update only the global accumulator.
-     * @dev Must run before any change to `stakedAmount`, `totalStaked` or `annualRate`,
+     * @dev Must run before any change to `stakedAmount`, `totalStaked` or `annualRewardRate`,
      *      so that past accrual is recorded at the old values.
      */
     modifier updateReward(address _user) {
@@ -235,7 +235,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
             return rewardPerTokenStored;
         }
 
-        return rewardPerTokenStored + (annualRate * (block.timestamp - lastUpdateTime) / 365 days);
+        return rewardPerTokenStored + (annualRewardRate * (block.timestamp - lastUpdateTime) / 365 days);
     }
 
     /**
@@ -305,7 +305,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     function setRewardRate(uint256 newRate) external onlyOwner updateReward(address(0)) {
         if (newRate == 0 || newRate > MAX_REWARD_RATE) revert Staking__ExcessiveRewardRate();
 
-        annualRate = newRate;
+        annualRewardRate = newRate;
 
         emit RewardRateUpdate(newRate);
     }
@@ -339,6 +339,6 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     }
 
     function getAnnualRewardRate() external view returns (uint256) {
-        return annualRate;
+        return annualRewardRate;
     }
 }
