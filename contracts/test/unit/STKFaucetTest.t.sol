@@ -32,7 +32,7 @@ contract STKFaucetTest is Test {
         assertTrue(fundingTransferSucceeded);
     }
 
-    function testClaimTransfersFixedAmountOnce() public {
+    function test_ClaimTransfersFixedAmountOnce() public {
         vm.expectEmit(true, false, false, true, address(faucet));
         emit TokensClaimed(user, CLAIM_AMOUNT);
 
@@ -43,7 +43,7 @@ contract STKFaucetTest is Test {
         assertTrue(faucet.hasClaimed(user));
     }
 
-    function testClaimRevertsIfUserAlreadyClaimed() public {
+    function test_ClaimRevertsIfUserAlreadyClaimed() public {
         vm.startPrank(user);
         faucet.claim();
 
@@ -52,7 +52,7 @@ contract STKFaucetTest is Test {
         vm.stopPrank();
     }
 
-    function testClaimRevertsWhenFaucetBalanceIsInsufficient() public {
+    function test_ClaimRevertsWhenFaucetBalanceIsInsufficient() public {
         vm.prank(owner);
         STKFaucet insufficientFaucet = new STKFaucet(address(stakingToken), CLAIM_AMOUNT);
 
@@ -65,7 +65,7 @@ contract STKFaucetTest is Test {
         insufficientFaucet.claim();
     }
 
-    function testOwnerCanFundFaucet() public {
+    function test_OwnerCanFundFaucet() public {
         vm.prank(owner);
         stakingToken.approve(address(faucet), FUNDING_AMOUNT);
 
@@ -78,13 +78,13 @@ contract STKFaucetTest is Test {
         assertEq(stakingToken.balanceOf(address(faucet)), FUNDING_AMOUNT * 2);
     }
 
-    function testFundRevertsIfAmountIsZero() public {
+    function test_FundRevertsIfAmountIsZero() public {
         vm.prank(owner);
         vm.expectRevert(STKFaucet.STKFaucet__InvalidClaimAmount.selector);
         faucet.fund(0);
     }
 
-    function testNonOwnerCannotFundFaucet() public {
+    function test_NonOwnerCannotFundFaucet() public {
         vm.prank(user);
         stakingToken.approve(address(faucet), CLAIM_AMOUNT);
 
@@ -93,17 +93,17 @@ contract STKFaucetTest is Test {
         faucet.fund(CLAIM_AMOUNT);
     }
 
-    function testConstructorRejectsZeroTokenAddress() public {
+    function test_ConstructorRejectsZeroTokenAddress() public {
         vm.expectRevert(STKFaucet.STKFaucet__InvalidTokenAddress.selector);
         new STKFaucet(address(0), CLAIM_AMOUNT);
     }
 
-    function testConstructorRejectsZeroClaimAmount() public {
+    function test_ConstructorRejectsZeroClaimAmount() public {
         vm.expectRevert(STKFaucet.STKFaucet__InvalidClaimAmount.selector);
         new STKFaucet(address(stakingToken), 0);
     }
 
-    function testDifferentUsersCanClaimOnce() public {
+    function test_DifferentUsersCanClaimOnce() public {
         vm.prank(user);
         faucet.claim();
 

@@ -122,7 +122,7 @@ Reward = (1 × 86,400 seconds × 0.1) / (31,536,000 seconds) ≈ 0.000274 RWT
 
 ### Reward Accounting
 
-Rewards use global reward-per-token accounting (the Synthetix `StakingRewards` pattern). Every stake, unstake, claim and `setRewardRate()` call checkpoints accrued rewards first, so a rate change applies only from that moment forward. Time that has already passed keeps the rate that was active then. This is covered by the Foundry test `testRewardRateChangeDoesNotApplyRetroactively()`..
+Rewards use global reward-per-token accounting (the Synthetix `StakingRewards` pattern). Every stake, unstake, claim and `setRewardRate()` call checkpoints accrued rewards first, so a rate change applies only from that moment forward. Time that has already passed keeps the rate that was active then. This is covered by the Foundry test `test_RewardRateChangeDoesNotApplyRetroactively()`..
 
 ---
 
