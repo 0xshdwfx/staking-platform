@@ -63,12 +63,12 @@ contract StakingTest is Test {
     /// Constructor ///
     ///////////////////
 
-    function testDeployRevertsIfStakingTokenAddressIsZero() public {
+    function test_DeployRevertsIfStakingTokenAddressIsZero() public {
         vm.expectRevert(Staking.Staking__InvalidTokenAddress.selector);
         new Staking(address(0), address(rewardToken));
     }
 
-    function testDeployRevertsIfRewardTokenAddressIsZero() public {
+    function test_DeployRevertsIfRewardTokenAddressIsZero() public {
         vm.expectRevert(Staking.Staking__InvalidTokenAddress.selector);
         new Staking(address(stakingToken), address(0));
     }
@@ -77,13 +77,13 @@ contract StakingTest is Test {
     ///// Stake ///////
     ///////////////////
 
-    function testStakeRevertsIfAmountIsZero() public {
+    function test_StakeRevertsIfAmountIsZero() public {
         vm.prank(user);
         vm.expectRevert(Staking.Staking__InvalidStakeAmount.selector);
         staking.stake(0);
     }
 
-    function testIfPendingRewardsAreStoredIfUserIsAlreadyStaking() public {
+    function test_IfPendingRewardsAreStoredIfUserIsAlreadyStaking() public {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -98,7 +98,7 @@ contract StakingTest is Test {
         assertEq(userInfo.pendingRewards, expectedReward);
     }
 
-    function testPendingRewardsNotCalculatedOnUsersFirstStake() public {
+    function test_PendingRewardsNotCalculatedOnUsersFirstStake() public {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -110,7 +110,7 @@ contract StakingTest is Test {
         assertEq(userPendingRewards, 0, "pendingRewards should return 0 on users first stake");
     }
 
-    function testLastUpdateTimeIsResetAfterStake() public {
+    function test_LastUpdateTimeIsResetAfterStake() public {
         // first stake
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
@@ -124,7 +124,7 @@ contract StakingTest is Test {
         assertEq(staking.lastUpdateTime(), block.timestamp);
     }
 
-    function testUserStakesExactAmount() public {
+    function test_UserStakesExactAmount() public {
         vm.prank(user);
 
         staking.stake(USER_STAKE_AMOUNT);
@@ -135,7 +135,7 @@ contract StakingTest is Test {
         assertEq(userBalanceAfterStake, USER_STAKE_AMOUNT);
     }
 
-    function testStakingTokenIsTransferredFromUserToContract() public {
+    function test_StakingTokenIsTransferredFromUserToContract() public {
         vm.startPrank(user);
 
         uint256 stakingTokenBalanceBeforeStake = stakingToken.balanceOf(address(staking));
@@ -160,7 +160,7 @@ contract StakingTest is Test {
         );
     }
 
-    function testTotalStakedIncreasesAfterUserStakes() public {
+    function test_TotalStakedIncreasesAfterUserStakes() public {
         vm.startPrank(user);
 
         uint256 totalStakedAmountBeforeUserStake = staking.getTotalStaked();
@@ -178,7 +178,7 @@ contract StakingTest is Test {
         );
     }
 
-    function testRevertWhenContractIsPaused() public {
+    function test_RevertWhenContractIsPaused() public {
         staking.pause();
 
         vm.prank(user);
@@ -187,7 +187,7 @@ contract StakingTest is Test {
         staking.stake(USER_STAKE_AMOUNT);
     }
 
-    function testStakeWorksAfterUnpause() public {
+    function test_StakeWorksAfterUnpause() public {
         staking.pause();
         staking.unpause();
 
@@ -198,7 +198,7 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function testAddingStakeEmitsEvent() public {
+    function test_AddingStakeEmitsEvent() public {
         vm.prank(user);
 
         vm.expectEmit(true, false, false, true, address(staking));
@@ -211,13 +211,13 @@ contract StakingTest is Test {
     ////// Unstake //////
     /////////////////////
 
-    function testUnstakeRevertsIfAmountIsZero() public {
+    function test_UnstakeRevertsIfAmountIsZero() public {
         vm.prank(user);
         vm.expectRevert(Staking.Staking__InvalidStakeAmount.selector);
         staking.unstake(0);
     }
 
-    function testUserHasEnoughStakedBeforeUnstaking() public {
+    function test_UserHasEnoughStakedBeforeUnstaking() public {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -225,7 +225,7 @@ contract StakingTest is Test {
         staking.unstake(USER_UNSTAKE_AMOUNT);
     }
 
-    function testUnstakeWorksIfAmountIsExactlyEqualToUserStakeAmount() public {
+    function test_UnstakeWorksIfAmountIsExactlyEqualToUserStakeAmount() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -238,7 +238,7 @@ contract StakingTest is Test {
         assertEq(userInfo.stakedAmount, 0);
     }
 
-    function testUsersStakedAmountDecreasesAfterUnstake() public {
+    function test_UsersStakedAmountDecreasesAfterUnstake() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -259,7 +259,7 @@ contract StakingTest is Test {
         );
     }
 
-    function testTotalStakedDecreasesAfterUserUnstakes() public {
+    function test_TotalStakedDecreasesAfterUserUnstakes() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -278,7 +278,7 @@ contract StakingTest is Test {
         );
     }
 
-    function testUnstakingEmitsEvent() public {
+    function test_UnstakingEmitsEvent() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -290,7 +290,7 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function testUnstakeRevertsWhenContractIsPaused() public {
+    function test_UnstakeRevertsWhenContractIsPaused() public {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -305,7 +305,7 @@ contract StakingTest is Test {
     //// ClaimReward ////
     /////////////////////
 
-    function testClaimRewardsRevertsAfterEmergencyWithdrawal() public {
+    function test_ClaimRewardsRevertsAfterEmergencyWithdrawal() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -319,13 +319,13 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function testClaimRewardsRevertsIfRewardAmountIsZero() public {
+    function test_ClaimRewardsRevertsIfRewardAmountIsZero() public {
         vm.prank(user);
         vm.expectRevert(Staking.Staking__RewardAmountIsZero.selector);
         staking.claimReward();
     }
 
-    function testRewardSentToUser() public {
+    function test_RewardSentToUser() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -343,7 +343,7 @@ contract StakingTest is Test {
         assertGt(userTokenBalanceAfterClaiming, userTokenBalanceBeforeClaiming);
     }
 
-    function testPendingRewardsIsResetToZero() public {
+    function test_PendingRewardsIsResetToZero() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -359,7 +359,7 @@ contract StakingTest is Test {
         assertEq(userInfoAfterClaimReward.pendingRewards, 0, "pendingRewards should be reset to zero after claiming");
     }
 
-    function testClaimRewardEmitsRewardClaimedEvent() public {
+    function test_ClaimRewardEmitsRewardClaimedEvent() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -381,7 +381,7 @@ contract StakingTest is Test {
     //// Earned ////
     ////////////////
 
-    function testEarnedEqualsStoredPendingRewardsRightAfterSettlement() public {
+    function test_EarnedEqualsStoredPendingRewardsRightAfterSettlement() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -402,13 +402,13 @@ contract StakingTest is Test {
         );
     }
 
-    function testEarnedReturnsZeroWhenUserHasNoStake() public view {
+    function test_EarnedReturnsZeroWhenUserHasNoStake() public view {
         uint256 earnedAmount = staking.earned(user);
 
         assertEq(earnedAmount, 0, "earned() should return 0 for a user with no stake");
     }
 
-    function testEarnedReturnsZeroIfNoTimeHasPassed() public {
+    function test_EarnedReturnsZeroIfNoTimeHasPassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -419,7 +419,7 @@ contract StakingTest is Test {
         assertEq(earnedReturnedAmount, 0, "earned should return 0 when no time has elapsed since stake");
     }
 
-    function testEarnedIsCorrectAfterOneDayHasPassed() public {
+    function test_EarnedIsCorrectAfterOneDayHasPassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -434,7 +434,7 @@ contract StakingTest is Test {
         assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 day has elapsed");
     }
 
-    function testEachStakerEarnsBasedOnOwnStake() public {
+    function test_EachStakerEarnsBasedOnOwnStake() public {
         vm.prank(user);
         staking.stake(3e18);
 
@@ -453,7 +453,7 @@ contract StakingTest is Test {
         assertEq(staking.earned(newUser), newUserExpectedReward, "newUser should earn only on their own 1 token stake");
     }
 
-    function testEarnedIsCorrectAfter365DaysHavePassed() public {
+    function test_EarnedIsCorrectAfter365DaysHavePassed() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -468,7 +468,7 @@ contract StakingTest is Test {
         assertEq(earnedReturnedAmount, reward, "earned should return correct amount after 1 year has elapsed");
     }
 
-    function testEarnedIsCorrectForUserWhoHasStakedAmountOfZero() public {
+    function test_EarnedIsCorrectForUserWhoHasStakedAmountOfZero() public {
         vm.prank(newUser);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -484,7 +484,7 @@ contract StakingTest is Test {
         assertEq(returnedReward, 0, "earned should return 0 for a user who has staked zero and 365 days have elapsed");
     }
 
-    function testEarnedEarnsTenPercentApr() public {
+    function test_EarnedEarnsTenPercentApr() public {
         vm.prank(user);
 
         staking.stake(USER_STAKE_AMOUNT);
@@ -501,13 +501,13 @@ contract StakingTest is Test {
     //// EmergencyWithdrawal ////
     ////////////////////////////
 
-    function testRevertIfAmountToWithdrawIsZero() public {
+    function test_RevertIfAmountToWithdrawIsZero() public {
         vm.prank(user);
         vm.expectRevert(Staking.Staking__InvalidStakeAmount.selector);
         staking.emergencyWithdrawal(0);
     }
 
-    function testRevertIfAmountToWithdrawExceedsStakedAmount() public {
+    function test_RevertIfAmountToWithdrawExceedsStakedAmount() public {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -515,7 +515,7 @@ contract StakingTest is Test {
         staking.emergencyWithdrawal(USER_EMERGENCY_WITHDRAWAL_AMOUNT);
     }
 
-    function testEmergencyWithdrawalEmitsEvent() public {
+    function test_EmergencyWithdrawalEmitsEvent() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -530,7 +530,7 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function testEmergencyWithdrawalMarksUserAsEmergencyWithdrawn() public {
+    function test_EmergencyWithdrawalMarksUserAsEmergencyWithdrawn() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -548,7 +548,7 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function testEmergencyWithdrawalRevertsForPartialAmount() public {
+    function test_EmergencyWithdrawalRevertsForPartialAmount() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -558,7 +558,7 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function testEmergencyWithdrawalClearsStakeAndTotalStaked() public {
+    function test_EmergencyWithdrawalClearsStakeAndTotalStaked() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -572,7 +572,7 @@ contract StakingTest is Test {
         assertEq(staking.getTotalStaked(), 0);
     }
 
-    function testEmergencyWithdrawalForfeitsPendingRewards() public {
+    function test_EmergencyWithdrawalForfeitsPendingRewards() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -596,7 +596,7 @@ contract StakingTest is Test {
         assertEq(staking.getTotalStaked(), 0);
     }
 
-    function testStakeRevertsAfterEmergencyWithdrawal() public {
+    function test_StakeRevertsAfterEmergencyWithdrawal() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
         staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
@@ -607,7 +607,7 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function testEmergencyWithdrawalWorksWhenContractIsPaused() public {
+    function test_EmergencyWithdrawalWorksWhenContractIsPaused() public {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -627,17 +627,17 @@ contract StakingTest is Test {
     //// SetRewardRate ////
     //////////////////////
 
-    function testSetRewardRateRevertsIfNewRateIsZero() public {
+    function test_SetRewardRateRevertsIfNewRateIsZero() public {
         vm.expectRevert(Staking.Staking__ExcessiveRewardRate.selector);
         staking.setRewardRate(0);
     }
 
-    function testSetRewardRateRevertsIfNewRateIsGreaterThanMaxRewardRate() public {
+    function test_SetRewardRateRevertsIfNewRateIsGreaterThanMaxRewardRate() public {
         vm.expectRevert(Staking.Staking__ExcessiveRewardRate.selector);
         staking.setRewardRate(EXCESSIVE_REWARD_RATE);
     }
 
-    function testAnnualRewardRateIsSetToNewRate() public {
+    function test_AnnualRewardRateIsSetToNewRate() public {
         staking.setRewardRate(NEW_REWARD_RATE);
 
         uint256 annualRewardRateAfterRateChange = staking.getAnnualRewardRate();
@@ -649,7 +649,7 @@ contract StakingTest is Test {
         );
     }
 
-    function testRewardRateChangeDoesNotApplyRetroactively() public {
+    function test_RewardRateChangeDoesNotApplyRetroactively() public {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
@@ -670,13 +670,13 @@ contract StakingTest is Test {
         );
     }
 
-    function testSetRewardRateRevertsIfCallerIsNotOwner() public {
+    function test_SetRewardRateRevertsIfCallerIsNotOwner() public {
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, user));
         staking.setRewardRate(NEW_REWARD_RATE);
     }
 
-    function testSetRewardRateEmitsRewardRateUpdateEvent() public {
+    function test_SetRewardRateEmitsRewardRateUpdateEvent() public {
         vm.expectEmit(false, false, false, true, address(staking));
         emit RewardRateUpdate(NEW_REWARD_RATE);
 
