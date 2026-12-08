@@ -29,7 +29,7 @@ contract STKFaucetTest is Test {
 
         vm.prank(owner);
         bool fundingTransferSucceeded = stakingToken.transfer(address(faucet), FUNDING_AMOUNT);
-        assertTrue(fundingTransferSucceeded);
+        assertTrue(fundingTransferSucceeded, "funding transfer to the faucet should succeed in setUp");
     }
 
     function test_ClaimTransfersFixedAmountOnce() public {
@@ -39,8 +39,8 @@ contract STKFaucetTest is Test {
         vm.prank(user);
         faucet.claim();
 
-        assertEq(stakingToken.balanceOf(user), CLAIM_AMOUNT);
-        assertTrue(faucet.hasClaimed(user));
+        assertEq(stakingToken.balanceOf(user), CLAIM_AMOUNT, "user should receive exactly CLAIM_AMOUNT from the faucet");
+        assertTrue(faucet.hasClaimed(user), "faucet should record that the user has claimed");
     }
 
     function test_ClaimRevertsIfUserAlreadyClaimed() public {
@@ -58,7 +58,7 @@ contract STKFaucetTest is Test {
 
         vm.prank(owner);
         bool insufficientTransferSucceeded = stakingToken.transfer(address(insufficientFaucet), CLAIM_AMOUNT - 1);
-        assertTrue(insufficientTransferSucceeded);
+        assertTrue(insufficientTransferSucceeded, "funding transfer to the underfunded faucet should succeed");
 
         vm.prank(user);
         vm.expectRevert(STKFaucet.STKFaucet__InsufficientFaucetBalance.selector);
@@ -75,7 +75,11 @@ contract STKFaucetTest is Test {
         vm.prank(owner);
         faucet.fund(FUNDING_AMOUNT);
 
-        assertEq(stakingToken.balanceOf(address(faucet)), FUNDING_AMOUNT * 2);
+        assertEq(
+            stakingToken.balanceOf(address(faucet)),
+            FUNDING_AMOUNT * 2,
+            "faucet balance should be the setUp funding plus the new FUNDING_AMOUNT"
+        );
     }
 
     function test_FundRevertsIfAmountIsZero() public {
@@ -110,7 +114,11 @@ contract STKFaucetTest is Test {
         vm.prank(secondUser);
         faucet.claim();
 
-        assertEq(stakingToken.balanceOf(user), CLAIM_AMOUNT);
-        assertEq(stakingToken.balanceOf(secondUser), CLAIM_AMOUNT);
+        assertEq(stakingToken.balanceOf(user), CLAIM_AMOUNT, "first user should receive exactly CLAIM_AMOUNT");
+        assertEq(
+            stakingToken.balanceOf(secondUser),
+            CLAIM_AMOUNT,
+            "second user should also receive CLAIM_AMOUNT, independent of the first user's claim"
+        );
     }
 }
