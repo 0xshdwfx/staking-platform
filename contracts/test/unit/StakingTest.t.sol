@@ -38,7 +38,7 @@ contract StakingTest is Test {
 
     // set up
     function setUp() public {
-        stakingToken = new StakingToken(); //
+        stakingToken = new StakingToken();
         rewardToken = new RewardToken();
         staking = new Staking(address(stakingToken), address(rewardToken));
 
