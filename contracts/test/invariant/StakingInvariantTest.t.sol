@@ -22,7 +22,8 @@ contract StakingInvariantTest is Test {
         rewardToken = new RewardToken();
         staking = new Staking(address(stakingToken), address(rewardToken));
 
-        stakingToken.transfer(user, INITIAL_USER_BALANCE);
+        bool success = stakingToken.transfer(user, INITIAL_USER_BALANCE);
+        assertTrue(success, "funding transfer to user should succeed in setUp");
 
         vm.prank(user);
         stakingToken.approve(address(staking), type(uint256).max);
