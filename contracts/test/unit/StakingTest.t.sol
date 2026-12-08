@@ -393,6 +393,27 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
+    /////////////////////////
+    //// RewardPerToken ////
+    ////////////////////////
+
+    function test_RewardPerTokenIsCorrectAfterOneDay() public {
+        vm.prank(user);
+        staking.stake(USER_STAKE_AMOUNT);
+
+        vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
+
+        // 1 * 0.1 / 365 converted to wei
+        uint256 expectedRewardPerToken = 273972602739726;
+        uint256 rewardPerTokenAmount = staking.rewardPerToken();
+
+        assertEq(
+            rewardPerTokenAmount,
+            expectedRewardPerToken,
+            "rewardPerToken should grow by 10% / 365 per token after 1 day"
+        );
+    }
+
     /////////////////
     //// Earned ////
     ////////////////
@@ -441,7 +462,7 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
-        // 1 × 0.1 ÷ 365 converted to wei
+        // 1 * 0.1 / 365 converted to wei
         uint256 reward = 273972602739726;
         uint256 earnedReturnedAmount = staking.earned(user);
 
