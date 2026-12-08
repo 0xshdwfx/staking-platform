@@ -27,4 +27,15 @@ contract StakingFuzzTest is Test {
 
         rewardToken.transferOwnership(address(staking));
     }
+
+    function testFuzz_StakeRecordsExactAmount(uint256 amount) public {
+        amount = bound(amount, 1, INITIAL_USER_BALANCE);
+
+        vm.prank(user);
+        staking.stake(amount);
+
+        Staking.UserInfo memory userInfoAfterStake = staking.getUserInfo(user);
+
+        assertEq(userInfoAfterStake.stakedAmount, amount, "stakedAmount should equal the fuzzed stake amount");
+    }
 }
