@@ -95,7 +95,11 @@ contract StakingTest is Test {
         staking.stake(USER_STAKE_AMOUNT);
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
-        assertEq(userInfo.pendingRewards, expectedReward);
+        assertEq(
+            userInfo.pendingRewards,
+            expectedReward,
+            "second stake should save rewards earned so far into pendingRewards"
+        );
     }
 
     function test_PendingRewardsNotCalculatedOnUsersFirstStake() public {
@@ -107,7 +111,11 @@ contract StakingTest is Test {
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
         uint256 userPendingRewards = userInfo.pendingRewards;
 
-        assertEq(userPendingRewards, 0, "pendingRewards should return 0 on users first stake");
+        assertEq(
+            userPendingRewards,
+            0,
+            "pendingRewards should stay 0 after the first stake, since nothing is settled until the next checkpoint"
+        );
     }
 
     function test_LastUpdateTimeIsResetAfterStake() public {
@@ -121,7 +129,11 @@ contract StakingTest is Test {
         vm.prank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        assertEq(staking.lastUpdateTime(), block.timestamp);
+        assertEq(
+            staking.lastUpdateTime(),
+            block.timestamp,
+            "lastUpdateTime should be set to the current block time after a stake"
+        );
     }
 
     function test_UserStakesExactAmount() public {
@@ -132,7 +144,7 @@ contract StakingTest is Test {
         Staking.UserInfo memory userInfoAfterStake = staking.getUserInfo(user);
         uint256 userBalanceAfterStake = userInfoAfterStake.stakedAmount;
 
-        assertEq(userBalanceAfterStake, USER_STAKE_AMOUNT);
+        assertEq(userBalanceAfterStake, USER_STAKE_AMOUNT, "user's stakedAmount should equal exactly USER_STAKE_AMOUNT");
     }
 
     function test_StakingTokenIsTransferredFromUserToContract() public {
@@ -235,7 +247,7 @@ contract StakingTest is Test {
 
         vm.stopPrank();
 
-        assertEq(userInfo.stakedAmount, 0);
+        assertEq(userInfo.stakedAmount, 0, "stakedAmount should be 0 after unstaking the full stake");
     }
 
     function test_UsersStakedAmountDecreasesAfterUnstake() public {
@@ -255,7 +267,7 @@ contract StakingTest is Test {
         assertEq(
             userStakedAmountAfterUnstake,
             userStakedAmountBeforeUnstake - USER_UNSTAKE_AMOUNT,
-            "User staked amount should decrease by exactly USER_UNSTAKE_AMOUNT"
+            "user staked amount should decrease by exactly USER_UNSTAKE_AMOUNT"
         );
     }
 
@@ -340,7 +352,11 @@ contract StakingTest is Test {
 
         vm.stopPrank();
 
-        assertGt(userTokenBalanceAfterClaiming, userTokenBalanceBeforeClaiming);
+        assertGt(
+            userTokenBalanceAfterClaiming,
+            userTokenBalanceBeforeClaiming,
+            "user's reward token balance should increase after claiming"
+        );
     }
 
     function test_PendingRewardsIsResetToZero() public {
@@ -480,7 +496,7 @@ contract StakingTest is Test {
         uint256 newUserReturnedReward = staking.earned(newUser);
         uint256 returnedReward = staking.earned(user);
 
-        assertEq(newUserReturnedReward, reward, "earned should return correct amount after 365 days have elapsed");
+        assertEq(newUserReturnedReward, reward, "newUser should earn 10% of their stake after 365 days");
         assertEq(returnedReward, 0, "earned should return 0 for a user who has staked zero and 365 days have elapsed");
     }
 
@@ -538,12 +554,16 @@ contract StakingTest is Test {
         assertEq(
             staking.emergencyWithdrawn(user),
             false,
-            "user should be marked as emergency withdrawn after emergency withdrawal"
+            "user should not be marked as emergency withdrawn before any emergency withdrawal"
         );
 
         staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
 
-        assertEq(staking.emergencyWithdrawn(user), true);
+        assertEq(
+            staking.emergencyWithdrawn(user),
+            true,
+            "user should be marked as emergency withdrawn after emergency withdrawal"
+        );
 
         vm.stopPrank();
     }
@@ -568,8 +588,8 @@ contract StakingTest is Test {
 
         vm.stopPrank();
 
-        assertEq(userInfo.stakedAmount, 0);
-        assertEq(staking.getTotalStaked(), 0);
+        assertEq(userInfo.stakedAmount, 0, "user's stakedAmount should be 0 after emergency withdrawal");
+        assertEq(staking.getTotalStaked(), 0, "totalStaked should be 0 after the only staker emergency withdraws");
     }
 
     function test_EmergencyWithdrawalForfeitsPendingRewards() public {
@@ -582,7 +602,11 @@ contract StakingTest is Test {
         staking.stake(USER_STAKE_AMOUNT);
 
         Staking.UserInfo memory userInfoBeforeWithdrawal = staking.getUserInfo(user);
-        assertGt(userInfoBeforeWithdrawal.pendingRewards, 0);
+        assertGt(
+            userInfoBeforeWithdrawal.pendingRewards,
+            0,
+            "pendingRewards should be above 0 before withdrawal, otherwise the forfeit check proves nothing"
+        );
 
         // The full emergency exit must forfeit those rewards.
         staking.emergencyWithdrawal(USER_STAKE_AMOUNT * 2);
@@ -591,9 +615,13 @@ contract StakingTest is Test {
 
         vm.stopPrank();
 
-        assertEq(userInfoAfterWithdrawal.stakedAmount, 0);
-        assertEq(userInfoAfterWithdrawal.pendingRewards, 0);
-        assertEq(staking.getTotalStaked(), 0);
+        assertEq(userInfoAfterWithdrawal.stakedAmount, 0, "stakedAmount should be 0 after full emergency withdrawal");
+        assertEq(
+            userInfoAfterWithdrawal.pendingRewards,
+            0,
+            "pendingRewards should be forfeited (0) after emergency withdrawal"
+        );
+        assertEq(staking.getTotalStaked(), 0, "totalStaked should be 0 after the only staker emergency withdraws");
     }
 
     function test_StakeRevertsAfterEmergencyWithdrawal() public {
@@ -618,9 +646,9 @@ contract StakingTest is Test {
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
 
-        assertEq(userInfo.stakedAmount, 0);
-        assertEq(staking.getTotalStaked(), 0);
-        assertTrue(staking.emergencyWithdrawn(user));
+        assertEq(userInfo.stakedAmount, 0, "emergency withdrawal should clear stakedAmount even while paused");
+        assertEq(staking.getTotalStaked(), 0, "totalStaked should be 0 after emergency withdrawal while paused");
+        assertTrue(staking.emergencyWithdrawn(user), "user should be marked as emergency withdrawn even while paused");
     }
 
     ////////////////////////
