@@ -88,4 +88,27 @@ contract StakingFuzzTest is Test {
             returnedReward, expectedAmount, 1e12, "earned should match 10% APR for the fuzzed stake and time"
         );
     }
+
+    function testFuzz_ClaimRewardPaysExactlyEarned(uint256 stakeAmount, uint256 timeElapsed) public {
+        stakeAmount = bound(stakeAmount, 1 ether, INITIAL_USER_BALANCE);
+        timeElapsed = bound(timeElapsed, 1 seconds, 5 * 365 days);
+
+        vm.prank(user);
+        staking.stake(stakeAmount);
+
+        vm.warp(block.timestamp + timeElapsed);
+
+        uint256 earnedBeforeClaim = staking.earned(user);
+
+        vm.prank(user);
+        staking.claimReward();
+
+        uint256 rewardTokenBalance = rewardToken.balanceOf(user);
+
+        assertEq(
+            rewardTokenBalance, earnedBeforeClaim, "user's earned reward should be equal to their reward token balance"
+        );
+
+        assertEq(staking.earned(user), 0, "user's earned amount should reset back to 0 after claiming");
+    }
 }
