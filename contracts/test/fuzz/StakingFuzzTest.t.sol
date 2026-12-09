@@ -69,4 +69,23 @@ contract StakingFuzzTest is Test {
         staking.unstake(unstakeAmount);
         vm.stopPrank();
     }
+
+    function testFuzz_EarnedMatchesStakeAndTime(uint256 stakeAmount, uint256 timeElapsed) public {
+        stakeAmount = bound(stakeAmount, 1 ether, INITIAL_USER_BALANCE);
+        timeElapsed = bound(timeElapsed, 1 seconds, 5 * 365 days);
+
+        vm.prank(user);
+        staking.stake(stakeAmount);
+
+        // 10% APR over timeElapsed (in seconds)
+        uint256 expectedAmount = (stakeAmount * 10 * timeElapsed) / (100 * 365 days);
+
+        vm.warp(block.timestamp + timeElapsed);
+
+        uint256 returnedReward = staking.earned(user);
+
+        assertApproxEqRel(
+            returnedReward, expectedAmount, 1e12, "earned should match 10% APR for the fuzzed stake and time"
+        );
+    }
 }
