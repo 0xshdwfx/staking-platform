@@ -38,4 +38,23 @@ contract StakingFuzzTest is Test {
 
         assertEq(userInfoAfterStake.stakedAmount, amount, "stakedAmount should equal the fuzzed stake amount");
     }
+
+    function testFuzz_UnstakeLeavesExactRemainder(uint256 stakeAmount, uint256 unstakeAmount) public {
+        stakeAmount = bound(stakeAmount, 1, INITIAL_USER_BALANCE);
+        unstakeAmount = bound(unstakeAmount, 1, stakeAmount);
+
+        vm.startPrank(user);
+        staking.stake(stakeAmount);
+
+        staking.unstake(unstakeAmount);
+        vm.stopPrank();
+
+        Staking.UserInfo memory userInfoAfterUnstake = staking.getUserInfo(user);
+
+        assertEq(
+            userInfoAfterUnstake.stakedAmount,
+            stakeAmount - unstakeAmount,
+            "stakedAmount should equal the difference between user's stake and unstake amounts"
+        );
+    }
 }
