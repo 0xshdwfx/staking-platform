@@ -5,15 +5,15 @@ import {Test} from "forge-std/Test.sol";
 import {Staking} from "../../src/Staking.sol";
 import {StakingToken} from "../../src/StakingToken.sol";
 import {RewardToken} from "../../src/RewardToken.sol";
-import {StakingInvariantHandler} from "./StakingInvariantHandler.t.sol";
+import {StakingHandler} from "./handlers/StakingHandler.t.sol";
 
 contract StakingInvariantTest is Test {
     StakingToken internal stakingToken;
     RewardToken internal rewardToken;
     Staking internal staking;
-    StakingInvariantHandler internal handler;
+    StakingHandler internal handler;
 
-    address internal user = makeAddr("user");
+    address[] internal users;
 
     uint256 internal constant INITIAL_USER_BALANCE = 100 ether;
 
@@ -22,15 +22,21 @@ contract StakingInvariantTest is Test {
         rewardToken = new RewardToken();
         staking = new Staking(address(stakingToken), address(rewardToken));
 
-        bool success = stakingToken.transfer(user, INITIAL_USER_BALANCE);
-        assertTrue(success, "funding transfer to user should succeed in setUp");
+        users.push(makeAddr("user1"));
+        users.push(makeAddr("user2"));
+        users.push(makeAddr("user3"));
 
-        vm.prank(user);
-        stakingToken.approve(address(staking), type(uint256).max);
+        for (uint256 i = 0; i < users.length; i++) {
+            bool success = stakingToken.transfer(users[i], INITIAL_USER_BALANCE);
+            assertTrue(success, "funding transfer to user should succeed in setUp");
+
+            vm.prank(users[i]);
+            stakingToken.approve(address(staking), type(uint256).max);
+        }
 
         rewardToken.transferOwnership(address(staking));
 
-        handler = new StakingInvariantHandler(staking, stakingToken, user);
+        handler = new StakingHandler(staking, stakingToken, users);
 
         targetContract(address(handler));
     }
@@ -43,19 +49,23 @@ contract StakingInvariantTest is Test {
     }
 
     function invariant_emergencyWithdrawnUserHasNoStake() public view {
-        if (staking.emergencyWithdrawn(user)) {
-            Staking.UserInfo memory userInfo = staking.getUserInfo(user);
+        for (uint256 i = 0; i < users.length; i++) {
+            if (staking.emergencyWithdrawn(users[i])) {
+                Staking.UserInfo memory userInfo = staking.getUserInfo(users[i]);
 
-            assertEq(userInfo.stakedAmount, 0, "emergency-withdrawn user still has a recorded stake");
+                assertEq(userInfo.stakedAmount, 0, "emergency-withdrawn user still has a recorded stake");
+            }
         }
     }
 
     function invariant_emergencyWithdrawnUserCannotStake() public {
-        if (staking.emergencyWithdrawn(user)) {
-            vm.prank(user);
-            vm.expectRevert(Staking.Staking__CannotStakeAfterEmergencyWithdraw.selector);
+        for (uint256 i = 0; i < users.length; i++) {
+            if (staking.emergencyWithdrawn(users[i])) {
+                vm.prank(users[i]);
+                vm.expectRevert(Staking.Staking__CannotStakeAfterEmergencyWithdraw.selector);
 
-            staking.stake(1 ether);
+                staking.stake(1 ether);
+            }
         }
     }
 }
