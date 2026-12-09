@@ -57,4 +57,16 @@ contract StakingFuzzTest is Test {
             "stakedAmount should equal the difference between user's stake and unstake amounts"
         );
     }
+
+    function testFuzz_UnstakeMoreThanStakedReverts(uint256 stakeAmount, uint256 unstakeAmount) public {
+        stakeAmount = bound(stakeAmount, 1, INITIAL_USER_BALANCE);
+        unstakeAmount = bound(unstakeAmount, stakeAmount + 1, type(uint256).max);
+
+        vm.startPrank(user);
+        staking.stake(stakeAmount);
+
+        vm.expectRevert(Staking.Staking__AmountToUnstakeExceedsStakedAmount.selector);
+        staking.unstake(unstakeAmount);
+        vm.stopPrank();
+    }
 }
