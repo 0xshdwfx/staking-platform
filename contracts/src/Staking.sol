@@ -73,7 +73,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     event StakeAdded(address indexed user, uint256 amount);
     event Unstaked(address indexed user, uint256 amount);
     event RewardClaimed(address indexed user, uint256 amount);
-    event RewardRateUpdate(uint256 newRate);
+    event RewardRateUpdate(uint256 oldRate, uint256 newRate);
     event EmergencyWithdrawal(address indexed user, uint256 amount);
 
     /////////////////
@@ -305,9 +305,11 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     function setRewardRate(uint256 newRate) external onlyOwner updateReward(address(0)) {
         if (newRate == 0 || newRate > MAX_REWARD_RATE) revert Staking__InvalidRewardRate();
 
+        uint256 oldRate = annualRewardRate;
+
         annualRewardRate = newRate;
 
-        emit RewardRateUpdate(newRate);
+        emit RewardRateUpdate(oldRate, newRate);
     }
 
     /**

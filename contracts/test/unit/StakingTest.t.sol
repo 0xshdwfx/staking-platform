@@ -34,7 +34,7 @@ contract StakingTest is Test {
     event Unstaked(address indexed user, uint256 amount);
     event RewardClaimed(address indexed user, uint256 amount);
     event EmergencyWithdrawal(address indexed user, uint256 amount);
-    event RewardRateUpdate(uint256 newRate);
+    event RewardRateUpdate(uint256 oldRate, uint256 newRate);
 
     // set up
     function setUp() public {
@@ -727,7 +727,7 @@ contract StakingTest is Test {
 
     function test_SetRewardRateEmitsRewardRateUpdateEvent() public {
         vm.expectEmit(false, false, false, true, address(staking));
-        emit RewardRateUpdate(NEW_REWARD_RATE);
+        emit RewardRateUpdate(ANNUAL_REWARD_RATE, NEW_REWARD_RATE);
 
         staking.setRewardRate(NEW_REWARD_RATE);
     }
