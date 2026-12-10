@@ -87,7 +87,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     error Staking__EmergencyWithdrawalMustBeFullStake();
     error Staking__CannotStakeAfterEmergencyWithdraw();
     error Staking__RewardAmountIsZero();
-    error Staking__ExcessiveRewardRate();
+    error Staking__InvalidRewardRate();
     error Staking__AmountToWithdrawExceedsStakedAmount();
 
     /////////////////
@@ -299,11 +299,11 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @dev `updateReward(address(0))` records all accrual up to this call at the
      *      old rate before the new rate is set, so rate changes apply only from
      *      this point forward.
-     * @custom:error Staking__ExcessiveRewardRate if `newRate` is zero or exceeds
+     * @custom:error Staking__InvalidRewardRate if `newRate` is zero or exceeds
      *               the maximum permitted annual reward rate.
      */
     function setRewardRate(uint256 newRate) external onlyOwner updateReward(address(0)) {
-        if (newRate == 0 || newRate > MAX_REWARD_RATE) revert Staking__ExcessiveRewardRate();
+        if (newRate == 0 || newRate > MAX_REWARD_RATE) revert Staking__InvalidRewardRate();
 
         annualRewardRate = newRate;
 

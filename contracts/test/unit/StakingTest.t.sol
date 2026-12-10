@@ -677,12 +677,12 @@ contract StakingTest is Test {
     //////////////////////
 
     function test_SetRewardRateRevertsIfNewRateIsZero() public {
-        vm.expectRevert(Staking.Staking__ExcessiveRewardRate.selector);
+        vm.expectRevert(Staking.Staking__InvalidRewardRate.selector);
         staking.setRewardRate(0);
     }
 
     function test_SetRewardRateRevertsIfNewRateIsGreaterThanMaxRewardRate() public {
-        vm.expectRevert(Staking.Staking__ExcessiveRewardRate.selector);
+        vm.expectRevert(Staking.Staking__InvalidRewardRate.selector);
         staking.setRewardRate(EXCESSIVE_REWARD_RATE);
     }
 
