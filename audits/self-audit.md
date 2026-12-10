@@ -10,15 +10,15 @@
 
 <!-- One line: what was reviewed, by whom, and that it is a SELF-audit (not an independent one). Be honest about this. -->
 
-|                     |                                                                           |
-| ------------------- | ------------------------------------------------------------------------- |
-| **Project**         | staking-platform                                                          |
-| **Repository**      | https://github.com/0xshdwfx/staking-platform                              |
-| **Commit reviewed** | `e8f02f7c403d7a6063a9fc87556a2609d528d401` (main, 2026-12-10)             |
-| **Reviewer**        | 0xshdwfx (self-review)                                                    |
-| **Date**            | 2026-12-10                                                                |
-| **Solidity**        | `^0.8.26` (compiled and tested with 0.8.30)                               |
-| **Tooling**         | Foundry 1.5.1 (`forge test`, `forge coverage`, `forge fmt`, `forge lint`) |
+|                     |                                                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Project**         | staking-platform                                                                                                             |
+| **Repository**      | https://github.com/0xshdwfx/staking-platform                                                                                 |
+| **Commit reviewed** | [`e8f02f7`](https://github.com/0xshdwfx/staking-platform/commit/e8f02f7c403d7a6063a9fc87556a2609d528d401) (main, 2026-12-10) |
+| **Reviewer**        | 0xshdwfx (self-review)                                                                                                       |
+| **Date**            | 2026-12-10                                                                                                                   |
+| **Solidity**        | `^0.8.26` (compiled and tested with 0.8.30)                                                                                  |
+| **Tooling**         | Foundry 1.5.1 (`forge test`, `forge coverage`, `forge fmt`, `forge lint`)                                                    |
 
 ---
 
@@ -72,7 +72,7 @@ Simple example: Alice stakes 100 STK at 10% APR. After 1 year she has earned 100
 
 ### In scope
 
-All files at commit `e8f02f7`.
+All files at commit [`e8f02f7`](https://github.com/0xshdwfx/staking-platform/commit/e8f02f7).
 
 | File                             | nSLOC (approx.) | Purpose                                                           |
 | -------------------------------- | --------------- | ----------------------------------------------------------------- |
@@ -163,19 +163,19 @@ Assumptions:
 | Informational | 7         |
 | Gas           | 2         |
 
-| ID                                                                                  | Title                                                                 | Severity      | Status            |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------- | ----------------- |
-| [H-01](#h-01-reward-formula-paid-86400-the-advertised-apr)                          | Reward formula paid ~86,400× the advertised APR                       | High          | Fixed (`287e7d1`) |
-| [L-01](#l-01-a-pause-forces-users-to-take-a-permanent-exit-to-get-their-stake-back) | A pause forces users to take a permanent exit to get their stake back | Low           | Acknowledged      |
-| [I-01](#i-01-rounding-always-favours-the-protocol)                                  | Rounding always favours the protocol                                  | Informational | Acknowledged      |
-| [I-02](#i-02-emergencywithdrawal-skips-updatereward-safe-by-design)                 | `emergencyWithdrawal` skips `updateReward` (safe by design)           | Informational | Acknowledged      |
-| [I-03](#i-03-unbounded-rwt-minting-and-deployer-pre-mint)                           | Unbounded RWT minting and deployer pre-mint                           | Informational | Acknowledged      |
-| [I-04](#i-04-centralisation-single-step-ownership-and-instant-rate-changes)         | Centralisation: single-step ownership and instant rate changes        | Informational | Acknowledged      |
-| [I-05](#i-05-fee-on-transfer-and-rebasing-tokens-not-supported)                     | Fee-on-transfer and rebasing tokens not supported                     | Informational | Acknowledged      |
-| [I-06](#i-06-emergency-exit-ban-is-per-address-only)                                | Emergency-exit ban is per address only                                | Informational | Acknowledged      |
-| [I-07](#i-07-code-quality-notes)                                                    | Code quality notes                                                    | Informational | Open              |
-| [G-01](#g-01-redundant-amount-parameter-in-emergencywithdrawal)                     | Redundant `amount` parameter in `emergencyWithdrawal`                 | Gas           | Open              |
-| [G-02](#g-02-duplicate-getters-and-unwrapped-modifier)                              | Duplicate getters and unwrapped modifier                              | Gas           | Open              |
+| ID                                                                                  | Title                                                                 | Severity      | Status                                                                           |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------- |
+| [H-01](#h-01-reward-formula-paid-86400-the-advertised-apr)                          | Reward formula paid ~86,400× the advertised APR                       | High          | Fixed ([`287e7d1`](https://github.com/0xshdwfx/staking-platform/commit/287e7d1)) |
+| [L-01](#l-01-a-pause-forces-users-to-take-a-permanent-exit-to-get-their-stake-back) | A pause forces users to take a permanent exit to get their stake back | Low           | Acknowledged                                                                     |
+| [I-01](#i-01-rounding-always-favours-the-protocol)                                  | Rounding always favours the protocol                                  | Informational | Acknowledged                                                                     |
+| [I-02](#i-02-emergencywithdrawal-skips-updatereward-safe-by-design)                 | `emergencyWithdrawal` skips `updateReward` (safe by design)           | Informational | Acknowledged                                                                     |
+| [I-03](#i-03-unbounded-rwt-minting-and-deployer-pre-mint)                           | Unbounded RWT minting and deployer pre-mint                           | Informational | Acknowledged                                                                     |
+| [I-04](#i-04-centralisation-single-step-ownership-and-instant-rate-changes)         | Centralisation: single-step ownership and instant rate changes        | Informational | Acknowledged                                                                     |
+| [I-05](#i-05-fee-on-transfer-and-rebasing-tokens-not-supported)                     | Fee-on-transfer and rebasing tokens not supported                     | Informational | Acknowledged                                                                     |
+| [I-06](#i-06-emergency-exit-ban-is-per-address-only)                                | Emergency-exit ban is per address only                                | Informational | Acknowledged                                                                     |
+| [I-07](#i-07-code-quality-notes)                                                    | Code quality notes                                                    | Informational | Open                                                                             |
+| [G-01](#g-01-redundant-amount-parameter-in-emergencywithdrawal)                     | Redundant `amount` parameter in `emergencyWithdrawal`                 | Gas           | Open                                                                             |
+| [G-02](#g-02-duplicate-getters-and-unwrapped-modifier)                              | Duplicate getters and unwrapped modifier                              | Gas           | Open                                                                             |
 
 ---
 
@@ -203,12 +203,12 @@ The old reward formula divided elapsed time by `365 * 1e18`. Elapsed time (`bloc
 Staking 1 STK for one year minted **8,640 RWT** instead of **0.1 RWT**. Because RWT is minted on claim with no cap, any staker could mint huge amounts of RWT and dilute every other holder.
 
 **Proof of concept:**
-Stake 1 STK, warp 365 days, claim. Expected 0.1e18 RWT; the old code gave 8640e18. The test that proved it failed with `0.1e18 != 8640e18` (commit `673afdc`). The tests missed this at first because they calculated the expected value with the same broken formula.
+Stake 1 STK, warp 365 days, claim. Expected 0.1e18 RWT; the old code gave 8640e18. The test that proved it failed with `0.1e18 != 8640e18` (commit [`673afdc`](https://github.com/0xshdwfx/staking-platform/commit/673afdc)). The tests missed this at first because they calculated the expected value with the same broken formula.
 
 **Recommendation:**
 Use Solidity time units (`days`) for time maths, and assert against hand-calculated values in tests.
 
-**Status:** Fixed in `287e7d1`. The current `rewardPerToken()` divides by `365 days`. Full post-mortem: [`docs/BugRewardFormula.md`](../docs/BugRewardFormula.md). Note: the live Sepolia contract still has this bug until it is redeployed (see [Scope](#important-note-on-the-live-deployment)).
+**Status:** Fixed in [`287e7d1`](https://github.com/0xshdwfx/staking-platform/commit/287e7d1). The current `rewardPerToken()` divides by `365 days`. Full post-mortem: [`docs/BugRewardFormula.md`](../docs/BugRewardFormula.md). Note: the live Sepolia contract still has this bug until it is redeployed (see [Scope](#important-note-on-the-live-deployment)).
 
 ---
 
@@ -357,7 +357,7 @@ After `emergencyWithdrawal`, the address cannot stake again. A user can simply s
 
 <!-- Paste real numbers from your own runs. Never copy numbers from an old report. -->
 
-Run on commit `e8f02f7`:
+Run on commit [`e8f02f7`](https://github.com/0xshdwfx/staking-platform/commit/e8f02f7):
 
 | Suite                                       | Tests                               | Result       |
 | ------------------------------------------- | ----------------------------------- | ------------ |
