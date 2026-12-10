@@ -53,7 +53,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @dev `1e17` represents a 10% annual reward rate.
      */
     uint256 public annualRewardRate = 1e17;
-    uint256 private constant MAX_REWARD_RATE = 2e17; // 20% annual reward rate - 0.2 * 1e18 = 2e17
+    uint256 public constant MAX_REWARD_RATE = 2e17; // 20% annual reward rate - 0.2 * 1e18 = 2e17
     /**
      * @notice Accumulated reward per staked token, scaled by 1e18, as of `lastUpdateTime`.
      */

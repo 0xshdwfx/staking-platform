@@ -731,4 +731,8 @@ contract StakingTest is Test {
 
         staking.setRewardRate(NEW_REWARD_RATE);
     }
+
+    function test_MaxRewardRateIsPublicAndTwentyPercent() public view {
+        assertEq(staking.MAX_REWARD_RATE(), 2e17, "max reward rate should equal 20%");
+    }
 }
