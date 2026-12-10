@@ -73,4 +73,15 @@ contract StakingHandler is Test {
 
         vm.warp(block.timestamp + time);
     }
+
+    function claimReward(uint256 actorSeed) external {
+        address user = users[actorSeed % users.length];
+
+        if (STAKING.earned(user) == 0) {
+            return;
+        }
+
+        vm.prank(user);
+        STAKING.claimReward();
+    }
 }
