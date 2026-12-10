@@ -2,6 +2,7 @@
 pragma solidity ^0.8.26;
 
 import {Test} from "forge-std/Test.sol";
+import {console} from "forge-std/console.sol";
 import {Staking} from "../../src/Staking.sol";
 import {StakingToken} from "../../src/StakingToken.sol";
 import {RewardToken} from "../../src/RewardToken.sol";
@@ -67,5 +68,16 @@ contract StakingInvariantTest is Test {
                 staking.stake(1 ether);
             }
         }
+    }
+
+    function invariant_sumOfUserStakesEqualsTotalStaked() public view {
+        uint256 total = 0;
+
+        for (uint256 i = 0; i < users.length; i++) {
+            Staking.UserInfo memory userInfo = staking.getUserInfo(users[i]);
+
+            total += userInfo.stakedAmount;
+        }
+        assertEq(total, staking.totalStaked(), "sum of all users' staked amounts should equal totalStaked");
     }
 }
