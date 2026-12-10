@@ -10,15 +10,15 @@
 
 <!-- One line: what was reviewed, by whom, and that it is a SELF-audit (not an independent one). Be honest about this. -->
 
-| | |
-| --- | --- |
-| **Project** | staking-platform |
-| **Repository** | https://github.com/0xshdwfx/staking-platform |
-| **Commit reviewed** | `e8f02f7c403d7a6063a9fc87556a2609d528d401` (main, 2026-12-10) |
-| **Reviewer** | 0xshdwfx (self-review) |
-| **Date** | 2026-12-10 |
-| **Solidity** | `^0.8.26` (compiled and tested with 0.8.30) |
-| **Tooling** | Foundry 1.5.1 (`forge test`, `forge coverage`, `forge fmt`, `forge lint`) |
+|                     |                                                                           |
+| ------------------- | ------------------------------------------------------------------------- |
+| **Project**         | staking-platform                                                          |
+| **Repository**      | https://github.com/0xshdwfx/staking-platform                              |
+| **Commit reviewed** | `e8f02f7c403d7a6063a9fc87556a2609d528d401` (main, 2026-12-10)             |
+| **Reviewer**        | 0xshdwfx (self-review)                                                    |
+| **Date**            | 2026-12-10                                                                |
+| **Solidity**        | `^0.8.26` (compiled and tested with 0.8.30)                               |
+| **Tooling**         | Foundry 1.5.1 (`forge test`, `forge coverage`, `forge fmt`, `forge lint`) |
 
 ---
 
@@ -72,13 +72,15 @@ Simple example: Alice stakes 100 STK at 10% APR. After 1 year she has earned 100
 
 ### In scope
 
-| File | nSLOC (approx.) | Purpose |
-| --- | --- | --- |
-| `contracts/src/Staking.sol` | ~150 | Staking, reward accounting, emergency exit, admin functions |
-| `contracts/src/RewardToken.sol` | ~15 | RWT, mintable by its owner (the staking contract) |
-| `contracts/src/StakingToken.sol` | ~7 | STK, fixed supply minted to deployer |
-| `contracts/src/STKFaucet.sol` | ~35 | One-time STK faucet |
-| `contracts/script/Deploy.s.sol` | ~20 | Reviewed only for the deploy order and the RWT ownership transfer |
+All files at commit `e8f02f7`.
+
+| File                             | nSLOC (approx.) | Purpose                                                           |
+| -------------------------------- | --------------- | ----------------------------------------------------------------- |
+| `contracts/src/Staking.sol`      | ~150            | Staking, reward accounting, emergency exit, admin functions       |
+| `contracts/src/RewardToken.sol`  | ~15             | RWT, mintable by its owner (the staking contract)                 |
+| `contracts/src/StakingToken.sol` | ~7              | STK, fixed supply minted to deployer                              |
+| `contracts/src/STKFaucet.sol`    | ~35             | One-time STK faucet                                               |
+| `contracts/script/Deploy.s.sol`  | ~20             | Reviewed only for the deploy order and the RWT ownership transfer |
 
 ### Out of scope
 
@@ -100,13 +102,13 @@ The Sepolia contracts (staking at `0x311124F2053389962ba2F3D389687Cb0d07c27F4`) 
 <!-- Who can do what? Auditors always list the privileged roles and what damage each could do.
      "Trusted" means: we assume this role will not act maliciously. -->
 
-| Role | Powers | Trust |
-| --- | --- | --- |
-| **Staking owner** (deployer) | `setRewardRate` (0 < rate ≤ 20%), `pause`, `unpause`, transfer or renounce ownership | Trusted. Cannot move user stakes. |
-| **RewardToken owner** (the Staking contract after deploy) | `mint` any amount to anyone | Only the Staking contract. Staking has no function to transfer this ownership, so it is locked there. |
-| **Deployer** | Receives 1,000,000 RWT pre-mint and all 1,000,000 STK | Trusted |
-| **Faucet owner** | `fund` the faucet | Trusted |
-| **Users** | `stake`, `unstake`, `claimReward`, `emergencyWithdrawal`, faucet `claim` | Untrusted |
+| Role                                                      | Powers                                                                               | Trust                                                                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| **Staking owner** (deployer)                              | `setRewardRate` (0 < rate ≤ 20%), `pause`, `unpause`, transfer or renounce ownership | Trusted. Cannot move user stakes.                                                                     |
+| **RewardToken owner** (the Staking contract after deploy) | `mint` any amount to anyone                                                          | Only the Staking contract. Staking has no function to transfer this ownership, so it is locked there. |
+| **Deployer**                                              | Receives 1,000,000 RWT pre-mint and all 1,000,000 STK                                | Trusted                                                                                               |
+| **Faucet owner**                                          | `fund` the faucet                                                                    | Trusted                                                                                               |
+| **Users**                                                 | `stake`, `unstake`, `claimReward`, `emergencyWithdrawal`, faucet `claim`             | Untrusted                                                                                             |
 
 Assumptions:
 
@@ -133,19 +135,19 @@ Assumptions:
 <!-- Standard impact × likelihood matrix used by Code4rena / Cyfrin style reports.
      Impact = how bad if it happens. Likelihood = how easy or probable it is. -->
 
-| | **High impact** | **Medium impact** | **Low impact** |
-| --- | --- | --- | --- |
-| **High likelihood** | High | High | Medium |
-| **Medium likelihood** | High | Medium | Low |
-| **Low likelihood** | Medium | Low | Low |
+|                       | **High impact** | **Medium impact** | **Low impact** |
+| --------------------- | --------------- | ----------------- | -------------- |
+| **High likelihood**   | High            | High              | Medium         |
+| **Medium likelihood** | High            | Medium            | Low            |
+| **Low likelihood**    | Medium          | Low               | Low            |
 
-| Severity | Meaning |
-| --- | --- |
-| **High** | Funds can be stolen, lost, or minted far beyond intent; or the core feature breaks. |
-| **Medium** | Funds at risk only under certain conditions, or a feature breaks in a way that hurts users. |
-| **Low** | Small impact, unlikely, or needs a trusted role to misbehave. |
-| **Informational** | No direct risk. Design notes, code quality, best practice. |
-| **Gas** | Saves gas, no security impact. |
+| Severity          | Meaning                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| **High**          | Funds can be stolen, lost, or minted far beyond intent; or the core feature breaks.         |
+| **Medium**        | Funds at risk only under certain conditions, or a feature breaks in a way that hurts users. |
+| **Low**           | Small impact, unlikely, or needs a trusted role to misbehave.                               |
+| **Informational** | No direct risk. Design notes, code quality, best practice.                                  |
+| **Gas**           | Saves gas, no security impact.                                                              |
 
 ---
 
@@ -153,27 +155,27 @@ Assumptions:
 
 <!-- Fill this table after writing the findings. Status: Fixed / Acknowledged (known, not fixing) / Open. -->
 
-| Severity | Count |
-| --- | --- |
-| High | 1 (fixed) |
-| Medium | 0 |
-| Low | 1 |
-| Informational | 7 |
-| Gas | 2 |
+| Severity      | Count     |
+| ------------- | --------- |
+| High          | 1 (fixed) |
+| Medium        | 0         |
+| Low           | 1         |
+| Informational | 7         |
+| Gas           | 2         |
 
-| ID | Title | Severity | Status |
-| --- | --- | --- | --- |
-| [H-01](#h-01-reward-formula-paid-86400-the-advertised-apr) | Reward formula paid ~86,400× the advertised APR | High | Fixed (`287e7d1`) |
-| [L-01](#l-01-a-pause-forces-users-to-take-a-permanent-exit-to-get-their-stake-back) | A pause forces users to take a permanent exit to get their stake back | Low | Acknowledged |
-| [I-01](#i-01-rounding-always-favours-the-protocol) | Rounding always favours the protocol | Informational | Acknowledged |
-| [I-02](#i-02-emergencywithdrawal-skips-updatereward-safe-by-design) | `emergencyWithdrawal` skips `updateReward` (safe by design) | Informational | Acknowledged |
-| [I-03](#i-03-unbounded-rwt-minting-and-deployer-pre-mint) | Unbounded RWT minting and deployer pre-mint | Informational | Acknowledged |
-| [I-04](#i-04-centralisation-single-step-ownership-and-instant-rate-changes) | Centralisation: single-step ownership and instant rate changes | Informational | Acknowledged |
-| [I-05](#i-05-fee-on-transfer-and-rebasing-tokens-not-supported) | Fee-on-transfer and rebasing tokens not supported | Informational | Acknowledged |
-| [I-06](#i-06-emergency-exit-ban-is-per-address-only) | Emergency-exit ban is per address only | Informational | Acknowledged |
-| [I-07](#i-07-code-quality-notes) | Code quality notes | Informational | Open |
-| [G-01](#g-01-redundant-amount-parameter-in-emergencywithdrawal) | Redundant `amount` parameter in `emergencyWithdrawal` | Gas | Open |
-| [G-02](#g-02-duplicate-getters-and-unwrapped-modifier) | Duplicate getters and unwrapped modifier | Gas | Open |
+| ID                                                                                  | Title                                                                 | Severity      | Status            |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------- | ----------------- |
+| [H-01](#h-01-reward-formula-paid-86400-the-advertised-apr)                          | Reward formula paid ~86,400× the advertised APR                       | High          | Fixed (`287e7d1`) |
+| [L-01](#l-01-a-pause-forces-users-to-take-a-permanent-exit-to-get-their-stake-back) | A pause forces users to take a permanent exit to get their stake back | Low           | Acknowledged      |
+| [I-01](#i-01-rounding-always-favours-the-protocol)                                  | Rounding always favours the protocol                                  | Informational | Acknowledged      |
+| [I-02](#i-02-emergencywithdrawal-skips-updatereward-safe-by-design)                 | `emergencyWithdrawal` skips `updateReward` (safe by design)           | Informational | Acknowledged      |
+| [I-03](#i-03-unbounded-rwt-minting-and-deployer-pre-mint)                           | Unbounded RWT minting and deployer pre-mint                           | Informational | Acknowledged      |
+| [I-04](#i-04-centralisation-single-step-ownership-and-instant-rate-changes)         | Centralisation: single-step ownership and instant rate changes        | Informational | Acknowledged      |
+| [I-05](#i-05-fee-on-transfer-and-rebasing-tokens-not-supported)                     | Fee-on-transfer and rebasing tokens not supported                     | Informational | Acknowledged      |
+| [I-06](#i-06-emergency-exit-ban-is-per-address-only)                                | Emergency-exit ban is per address only                                | Informational | Acknowledged      |
+| [I-07](#i-07-code-quality-notes)                                                    | Code quality notes                                                    | Informational | Open              |
+| [G-01](#g-01-redundant-amount-parameter-in-emergencywithdrawal)                     | Redundant `amount` parameter in `emergencyWithdrawal`                 | Gas           | Open              |
+| [G-02](#g-02-duplicate-getters-and-unwrapped-modifier)                              | Duplicate getters and unwrapped modifier                              | Gas           | Open              |
 
 ---
 
@@ -226,6 +228,7 @@ Impact is low (no funds lost) and it needs the trusted owner to pause, so severi
 
 **Proof of concept:**
 Suggested test: `test_UserMustEmergencyWithdrawToExitWhilePaused`.
+
 1. Alice stakes 100 STK.
 2. Owner calls `pause()`.
 3. Alice calls `unstake(100e18)`: reverts with `EnforcedPause`.
@@ -234,6 +237,7 @@ Suggested test: `test_UserMustEmergencyWithdrawToExitWhilePaused`.
 
 **Recommendation:**
 Choose one:
+
 - Let `unstake` work while paused (pause only new stakes), which is a common pattern; or
 - Only block re-staking after an emergency exit taken while **not** paused; or
 - Document clearly in the README and frontend that exiting during a pause is permanent.
@@ -288,6 +292,7 @@ On a mainnet token this would be constant inflation, and the deployer could sell
 #### I-04: Centralisation: single-step ownership and instant rate changes
 
 **Description:**
+
 - `Ownable` is single-step. A typo in `transferOwnership` loses admin control forever. `Ownable2Step` needs the new owner to accept.
 - `setRewardRate` takes effect immediately with no timelock. It only affects the future (past rewards are settled first), and it is limited to 0 < rate ≤ 20%, so users cannot lose earned rewards.
 - The owner can `pause` forever or renounce while paused (see L-01).
@@ -354,13 +359,13 @@ After `emergencyWithdrawal`, the address cannot stake again. A user can simply s
 
 Run on commit `e8f02f7`:
 
-| Suite | Tests | Result |
-| --- | --- | --- |
-| `test/unit/StakingTest.t.sol` | 48 | Pass |
-| `test/unit/STKFaucetTest.t.sol` | 9 | Pass |
-| `test/fuzz/StakingFuzzTest.t.sol` | 5 (256 runs each) | Pass |
-| `test/invariant/StakingInvariantTest.t.sol` | 4 invariants (256 runs × 500 calls) | Pass |
-| **Total** | **66** | **All pass** |
+| Suite                                       | Tests                               | Result       |
+| ------------------------------------------- | ----------------------------------- | ------------ |
+| `test/unit/StakingTest.t.sol`               | 48                                  | Pass         |
+| `test/unit/STKFaucetTest.t.sol`             | 9                                   | Pass         |
+| `test/fuzz/StakingFuzzTest.t.sol`           | 5 (256 runs each)                   | Pass         |
+| `test/invariant/StakingInvariantTest.t.sol` | 4 invariants (256 runs × 500 calls) | Pass         |
+| **Total**                                   | **66**                              | **All pass** |
 
 Invariants tested:
 
@@ -371,12 +376,12 @@ Invariants tested:
 
 Coverage (`forge coverage`, src only):
 
-| File | Lines | Statements | Branches | Functions |
-| --- | --- | --- | --- | --- |
-| `Staking.sol` | 100% | 100% | 100% | 100% |
-| `RewardToken.sol` | 100% | 100% | 100% (0/0) | 100% |
-| `StakingToken.sol` | 100% | 100% | 100% (0/0) | 100% |
-| `STKFaucet.sol` | 100% | 100% | 100% | 100% |
+| File               | Lines | Statements | Branches   | Functions |
+| ------------------ | ----- | ---------- | ---------- | --------- |
+| `Staking.sol`      | 100%  | 100%       | 100%       | 100%      |
+| `RewardToken.sol`  | 100%  | 100%       | 100% (0/0) | 100%      |
+| `StakingToken.sol` | 100%  | 100%       | 100% (0/0) | 100%      |
+| `STKFaucet.sol`    | 100%  | 100%       | 100%       | 100%      |
 
 Static checks: `forge fmt --check` passes. `forge lint` on `src/` reports one note (see G-02).
 
