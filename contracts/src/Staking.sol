@@ -158,6 +158,8 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
         UserInfo storage user = userInfo[msg.sender];
 
+        // pull tokens in before updating balances (deliberate): if the transfer fails,
+        // no state has changed. Safe from reentrancy via nonReentrant.
         STAKING_TOKEN.safeTransferFrom(msg.sender, address(this), amount);
 
         user.stakedAmount += amount;
@@ -184,12 +186,12 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         // validate to ensure user has enough staked before withdrawing
         if (amount > user.stakedAmount) revert Staking__AmountToUnstakeExceedsStakedAmount();
 
-        // transfer users staked tokens from contract back to user
-        STAKING_TOKEN.safeTransfer(msg.sender, amount);
-
         // update balances
         user.stakedAmount -= amount;
         totalStaked -= amount;
+
+        // transfer users staked tokens from contract back to user
+        STAKING_TOKEN.safeTransfer(msg.sender, amount);
 
         // emit event
         emit Unstaked(msg.sender, amount);
@@ -214,11 +216,11 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         uint256 rewardAmount = user.pendingRewards;
         if (rewardAmount == 0) revert Staking__RewardAmountIsZero();
 
-        // send reward to user
-        REWARD_TOKEN.mint(msg.sender, rewardAmount);
-
         // clear pending rewards
         user.pendingRewards = 0;
+
+        // send reward to user
+        REWARD_TOKEN.mint(msg.sender, rewardAmount);
 
         // emit event
         emit RewardClaimed(msg.sender, rewardAmount);
