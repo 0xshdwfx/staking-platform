@@ -95,20 +95,11 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     /////////////////
 
     /**
-     * @notice Settles global and per-user reward accounting before the function body runs.
+     * @notice Runs `_updateReward` before the function body.
      * @param _user The account to settle, or address(0) to update only the global accumulator.
-     * @dev Must run before any change to `stakedAmount`, `totalStaked` or `annualRewardRate`,
-     *      so that past accrual is recorded at the old values.
      */
     modifier updateReward(address _user) {
-        rewardPerTokenStored = rewardPerToken();
-        lastUpdateTime = block.timestamp;
-
-        if (_user != address(0)) {
-            UserInfo storage user = userInfo[_user];
-            user.pendingRewards = earned(_user);
-            user.rewardPerTokenPaid = rewardPerTokenStored;
-        }
+        _updateReward(_user);
         _;
     }
 
@@ -336,5 +327,25 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
     function getUserInfo(address _user) external view returns (UserInfo memory) {
         return userInfo[_user];
+    }
+
+    //////////////////
+    /// Internal /////
+    //////////////////
+
+    /**
+     * @notice Settles global and per-user reward accounting.
+     * @param _user The account to settle, or address(0) to update only the global accumulator.
+     * @dev Must run before any change to `stakedAmount`, `totalStaked` or `annualRewardRate`,
+     *      so that past accrual is recorded at the old values.
+     */
+    function _updateReward(address _user) internal {
+        rewardPerTokenStored = rewardPerToken();
+        lastUpdateTime = block.timestamp;
+        if (_user != address(0)) {
+            UserInfo storage user = userInfo[_user];
+            user.pendingRewards = earned(_user);
+            user.rewardPerTokenPaid = rewardPerTokenStored;
+        }
     }
 }
