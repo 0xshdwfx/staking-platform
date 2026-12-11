@@ -65,7 +65,7 @@ contract StakingHandler is Test {
         }
 
         vm.prank(user);
-        STAKING.emergencyWithdrawal(userInfo.stakedAmount);
+        STAKING.emergencyWithdrawal();
     }
 
     function warpTime(uint256 time) external {

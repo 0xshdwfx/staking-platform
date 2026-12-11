@@ -53,7 +53,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @dev `1e17` represents a 10% annual reward rate.
      */
     uint256 public annualRewardRate = 1e17;
-    uint256 private constant MAX_REWARD_RATE = 2e17; // 20% annual reward rate - 0.2 * 1e18 = 2e17
+    uint256 public constant MAX_REWARD_RATE = 2e17; // 20% annual reward rate - 0.2 * 1e18 = 2e17
     /**
      * @notice Accumulated reward per staked token, scaled by 1e18, as of `lastUpdateTime`.
      */
@@ -73,7 +73,7 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     event StakeAdded(address indexed user, uint256 amount);
     event Unstaked(address indexed user, uint256 amount);
     event RewardClaimed(address indexed user, uint256 amount);
-    event RewardRateUpdate(uint256 newRate);
+    event RewardRateUpdate(uint256 oldRate, uint256 newRate);
     event EmergencyWithdrawal(address indexed user, uint256 amount);
 
     /////////////////
@@ -84,31 +84,20 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     error Staking__InvalidStakeAmount();
     error Staking__AmountToUnstakeExceedsStakedAmount();
     error Staking__CannotClaimAfterEmergencyWithdraw();
-    error Staking__EmergencyWithdrawalMustBeFullStake();
     error Staking__CannotStakeAfterEmergencyWithdraw();
     error Staking__RewardAmountIsZero();
-    error Staking__ExcessiveRewardRate();
-    error Staking__AmountToWithdrawExceedsStakedAmount();
+    error Staking__InvalidRewardRate();
 
     /////////////////
     /// Modifiers ///
     /////////////////
 
     /**
-     * @notice Settles global and per-user reward accounting before the function body runs.
+     * @notice Runs `_updateReward` before the function body.
      * @param _user The account to settle, or address(0) to update only the global accumulator.
-     * @dev Must run before any change to `stakedAmount`, `totalStaked` or `annualRewardRate`,
-     *      so that past accrual is recorded at the old values.
      */
     modifier updateReward(address _user) {
-        rewardPerTokenStored = rewardPerToken();
-        lastUpdateTime = block.timestamp;
-
-        if (_user != address(0)) {
-            UserInfo storage user = userInfo[_user];
-            user.pendingRewards = earned(_user);
-            user.rewardPerTokenPaid = rewardPerTokenStored;
-        }
+        _updateReward(_user);
         _;
     }
 
@@ -158,6 +147,8 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
         UserInfo storage user = userInfo[msg.sender];
 
+        // pull tokens in before updating balances (deliberate): if the transfer fails,
+        // no state has changed. Safe from reentrancy via nonReentrant.
         STAKING_TOKEN.safeTransferFrom(msg.sender, address(this), amount);
 
         user.stakedAmount += amount;
@@ -184,12 +175,12 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         // validate to ensure user has enough staked before withdrawing
         if (amount > user.stakedAmount) revert Staking__AmountToUnstakeExceedsStakedAmount();
 
-        // transfer users staked tokens from contract back to user
-        STAKING_TOKEN.safeTransfer(msg.sender, amount);
-
         // update balances
         user.stakedAmount -= amount;
         totalStaked -= amount;
+
+        // transfer users staked tokens from contract back to user
+        STAKING_TOKEN.safeTransfer(msg.sender, amount);
 
         // emit event
         emit Unstaked(msg.sender, amount);
@@ -214,11 +205,11 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         uint256 rewardAmount = user.pendingRewards;
         if (rewardAmount == 0) revert Staking__RewardAmountIsZero();
 
-        // send reward to user
-        REWARD_TOKEN.mint(msg.sender, rewardAmount);
-
         // clear pending rewards
         user.pendingRewards = 0;
+
+        // send reward to user
+        REWARD_TOKEN.mint(msg.sender, rewardAmount);
 
         // emit event
         emit RewardClaimed(msg.sender, rewardAmount);
@@ -251,32 +242,19 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
     /**
      * @notice Performs a full emergency withdrawal of the caller's staked tokens.
-     * @param amount The caller's complete staked balance.
      * @dev Emergency withdrawal bypasses the pause mechanism and forfeits all
      *      pending rewards. Partial emergency withdrawals are not permitted.
      *      It deliberately does not use `updateReward`, so users can always recover
      *      their stake even if the reward accounting is faulty.
      *      After emergency withdrawal, the caller cannot claim rewards or create
      *      a new staking position under the current contract design.
-     * @custom:error Staking__InvalidStakeAmount if `amount` is zero.
-     * @custom:error Staking__AmountToWithdrawExceedsStakedAmount if `amount`
-     *      exceeds the caller's staked balance.
-     * @custom:error Staking__EmergencyWithdrawalMustBeFullStake if `amount`
-     *      is less than the caller's complete staked balance.
+     * @custom:error Staking__InvalidStakeAmount if the caller's staked amount is zero.
      */
-    function emergencyWithdrawal(uint256 amount) external nonReentrant {
-        if (amount == 0) {
-            revert Staking__InvalidStakeAmount();
-        }
-
+    function emergencyWithdrawal() external nonReentrant {
         UserInfo storage user = userInfo[msg.sender];
 
-        if (amount > user.stakedAmount) {
-            revert Staking__AmountToWithdrawExceedsStakedAmount();
-        }
-
-        if (amount != user.stakedAmount) {
-            revert Staking__EmergencyWithdrawalMustBeFullStake();
+        if (user.stakedAmount == 0) {
+            revert Staking__InvalidStakeAmount();
         }
 
         uint256 withdrawnAmount = user.stakedAmount;
@@ -299,15 +277,17 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
      * @dev `updateReward(address(0))` records all accrual up to this call at the
      *      old rate before the new rate is set, so rate changes apply only from
      *      this point forward.
-     * @custom:error Staking__ExcessiveRewardRate if `newRate` is zero or exceeds
+     * @custom:error Staking__InvalidRewardRate if `newRate` is zero or exceeds
      *               the maximum permitted annual reward rate.
      */
     function setRewardRate(uint256 newRate) external onlyOwner updateReward(address(0)) {
-        if (newRate == 0 || newRate > MAX_REWARD_RATE) revert Staking__ExcessiveRewardRate();
+        if (newRate == 0 || newRate > MAX_REWARD_RATE) revert Staking__InvalidRewardRate();
+
+        uint256 oldRate = annualRewardRate;
 
         annualRewardRate = newRate;
 
-        emit RewardRateUpdate(newRate);
+        emit RewardRateUpdate(oldRate, newRate);
     }
 
     /**
@@ -334,11 +314,23 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
         return userInfo[_user];
     }
 
-    function getTotalStaked() external view returns (uint256) {
-        return totalStaked;
-    }
+    //////////////////
+    /// Internal /////
+    //////////////////
 
-    function getAnnualRewardRate() external view returns (uint256) {
-        return annualRewardRate;
+    /**
+     * @notice Settles global and per-user reward accounting.
+     * @param _user The account to settle, or address(0) to update only the global accumulator.
+     * @dev Must run before any change to `stakedAmount`, `totalStaked` or `annualRewardRate`,
+     *      so that past accrual is recorded at the old values.
+     */
+    function _updateReward(address _user) internal {
+        rewardPerTokenStored = rewardPerToken();
+        lastUpdateTime = block.timestamp;
+        if (_user != address(0)) {
+            UserInfo storage user = userInfo[_user];
+            user.pendingRewards = earned(_user);
+            user.rewardPerTokenPaid = rewardPerTokenStored;
+        }
     }
 }

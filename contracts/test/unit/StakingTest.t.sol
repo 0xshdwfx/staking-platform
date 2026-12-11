@@ -19,7 +19,6 @@ contract StakingTest is Test {
     uint256 public constant STARTING_USER_BALANCE = 10e18;
     uint256 public constant USER_STAKE_AMOUNT = 1e18;
     uint256 public constant USER_UNSTAKE_AMOUNT = 1e18;
-    uint256 public constant USER_EMERGENCY_WITHDRAWAL_AMOUNT = 2e18;
     uint256 public constant TIME_ELAPSED_ONE_DAY = 1 days;
     uint256 public constant TIME_ELAPSED_ONE_YEAR = 365 days;
     uint256 public constant ANNUAL_REWARD_RATE = 1e17;
@@ -34,7 +33,7 @@ contract StakingTest is Test {
     event Unstaked(address indexed user, uint256 amount);
     event RewardClaimed(address indexed user, uint256 amount);
     event EmergencyWithdrawal(address indexed user, uint256 amount);
-    event RewardRateUpdate(uint256 newRate);
+    event RewardRateUpdate(uint256 oldRate, uint256 newRate);
 
     // set up
     function setUp() public {
@@ -175,11 +174,11 @@ contract StakingTest is Test {
     function test_TotalStakedIncreasesAfterUserStakes() public {
         vm.startPrank(user);
 
-        uint256 totalStakedAmountBeforeUserStake = staking.getTotalStaked();
+        uint256 totalStakedAmountBeforeUserStake = staking.totalStaked();
 
         staking.stake(USER_STAKE_AMOUNT);
 
-        uint256 totalStakedAmountAfterUserStake = staking.getTotalStaked();
+        uint256 totalStakedAmountAfterUserStake = staking.totalStaked();
 
         vm.stopPrank();
 
@@ -275,11 +274,11 @@ contract StakingTest is Test {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        uint256 totalStakedAmountBeforeUserUnstake = staking.getTotalStaked();
+        uint256 totalStakedAmountBeforeUserUnstake = staking.totalStaked();
 
         staking.unstake(USER_UNSTAKE_AMOUNT);
 
-        uint256 totalStakedAmountAfterUserUnstake = staking.getTotalStaked();
+        uint256 totalStakedAmountAfterUserUnstake = staking.totalStaked();
 
         vm.stopPrank();
 
@@ -323,7 +322,7 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         vm.expectRevert(Staking.Staking__CannotClaimAfterEmergencyWithdraw.selector);
         staking.claimReward();
@@ -538,18 +537,10 @@ contract StakingTest is Test {
     //// EmergencyWithdrawal ////
     ////////////////////////////
 
-    function test_RevertIfAmountToWithdrawIsZero() public {
+    function test_EmergencyWithdrawalRevertsIfNothingStaked() public {
         vm.prank(user);
         vm.expectRevert(Staking.Staking__InvalidStakeAmount.selector);
-        staking.emergencyWithdrawal(0);
-    }
-
-    function test_RevertIfAmountToWithdrawExceedsStakedAmount() public {
-        vm.prank(user);
-        staking.stake(USER_STAKE_AMOUNT);
-
-        vm.expectRevert(Staking.Staking__AmountToWithdrawExceedsStakedAmount.selector);
-        staking.emergencyWithdrawal(USER_EMERGENCY_WITHDRAWAL_AMOUNT);
+        staking.emergencyWithdrawal();
     }
 
     function test_EmergencyWithdrawalEmitsEvent() public {
@@ -562,7 +553,7 @@ contract StakingTest is Test {
         vm.expectEmit(true, false, false, true, address(staking));
         emit EmergencyWithdrawal(user, userStakedAmount);
 
-        staking.emergencyWithdrawal(userStakedAmount);
+        staking.emergencyWithdrawal();
 
         vm.stopPrank();
     }
@@ -578,7 +569,7 @@ contract StakingTest is Test {
             "user should not be marked as emergency withdrawn before any emergency withdrawal"
         );
 
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         assertEq(
             staking.emergencyWithdrawn(user),
@@ -589,28 +580,18 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function test_EmergencyWithdrawalRevertsForPartialAmount() public {
-        vm.startPrank(user);
-        staking.stake(USER_STAKE_AMOUNT);
-
-        vm.expectRevert(Staking.Staking__EmergencyWithdrawalMustBeFullStake.selector);
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT / 2);
-
-        vm.stopPrank();
-    }
-
     function test_EmergencyWithdrawalClearsStakeAndTotalStaked() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
 
         vm.stopPrank();
 
         assertEq(userInfo.stakedAmount, 0, "user's stakedAmount should be 0 after emergency withdrawal");
-        assertEq(staking.getTotalStaked(), 0, "totalStaked should be 0 after the only staker emergency withdraws");
+        assertEq(staking.totalStaked(), 0, "totalStaked should be 0 after the only staker emergency withdraws");
     }
 
     function test_EmergencyWithdrawalForfeitsPendingRewards() public {
@@ -630,7 +611,7 @@ contract StakingTest is Test {
         );
 
         // The full emergency exit must forfeit those rewards.
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT * 2);
+        staking.emergencyWithdrawal();
 
         Staking.UserInfo memory userInfoAfterWithdrawal = staking.getUserInfo(user);
 
@@ -642,13 +623,13 @@ contract StakingTest is Test {
             0,
             "pendingRewards should be forfeited (0) after emergency withdrawal"
         );
-        assertEq(staking.getTotalStaked(), 0, "totalStaked should be 0 after the only staker emergency withdraws");
+        assertEq(staking.totalStaked(), 0, "totalStaked should be 0 after the only staker emergency withdraws");
     }
 
     function test_StakeRevertsAfterEmergencyWithdrawal() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         vm.expectRevert(Staking.Staking__CannotStakeAfterEmergencyWithdraw.selector);
         staking.stake(USER_STAKE_AMOUNT);
@@ -663,12 +644,12 @@ contract StakingTest is Test {
         staking.pause();
 
         vm.prank(user);
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
 
         assertEq(userInfo.stakedAmount, 0, "emergency withdrawal should clear stakedAmount even while paused");
-        assertEq(staking.getTotalStaked(), 0, "totalStaked should be 0 after emergency withdrawal while paused");
+        assertEq(staking.totalStaked(), 0, "totalStaked should be 0 after emergency withdrawal while paused");
         assertTrue(staking.emergencyWithdrawn(user), "user should be marked as emergency withdrawn even while paused");
     }
 
@@ -677,19 +658,19 @@ contract StakingTest is Test {
     //////////////////////
 
     function test_SetRewardRateRevertsIfNewRateIsZero() public {
-        vm.expectRevert(Staking.Staking__ExcessiveRewardRate.selector);
+        vm.expectRevert(Staking.Staking__InvalidRewardRate.selector);
         staking.setRewardRate(0);
     }
 
     function test_SetRewardRateRevertsIfNewRateIsGreaterThanMaxRewardRate() public {
-        vm.expectRevert(Staking.Staking__ExcessiveRewardRate.selector);
+        vm.expectRevert(Staking.Staking__InvalidRewardRate.selector);
         staking.setRewardRate(EXCESSIVE_REWARD_RATE);
     }
 
     function test_AnnualRewardRateIsSetToNewRate() public {
         staking.setRewardRate(NEW_REWARD_RATE);
 
-        uint256 annualRewardRateAfterRateChange = staking.getAnnualRewardRate();
+        uint256 annualRewardRateAfterRateChange = staking.annualRewardRate();
 
         assertEq(
             annualRewardRateAfterRateChange,
@@ -727,8 +708,12 @@ contract StakingTest is Test {
 
     function test_SetRewardRateEmitsRewardRateUpdateEvent() public {
         vm.expectEmit(false, false, false, true, address(staking));
-        emit RewardRateUpdate(NEW_REWARD_RATE);
+        emit RewardRateUpdate(ANNUAL_REWARD_RATE, NEW_REWARD_RATE);
 
         staking.setRewardRate(NEW_REWARD_RATE);
+    }
+
+    function test_MaxRewardRateIsPublicAndTwentyPercent() public view {
+        assertEq(staking.MAX_REWARD_RATE(), 2e17, "max reward rate should equal 20%");
     }
 }
