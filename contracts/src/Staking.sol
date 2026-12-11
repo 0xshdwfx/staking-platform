@@ -337,12 +337,4 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     function getUserInfo(address _user) external view returns (UserInfo memory) {
         return userInfo[_user];
     }
-
-    function getTotalStaked() external view returns (uint256) {
-        return totalStaked;
-    }
-
-    function getAnnualRewardRate() external view returns (uint256) {
-        return annualRewardRate;
-    }
 }
