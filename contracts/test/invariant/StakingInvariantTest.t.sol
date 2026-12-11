@@ -2,7 +2,6 @@
 pragma solidity ^0.8.26;
 
 import {Test} from "forge-std/Test.sol";
-import {console} from "forge-std/console.sol";
 import {Staking} from "../../src/Staking.sol";
 import {StakingToken} from "../../src/StakingToken.sol";
 import {RewardToken} from "../../src/RewardToken.sol";
