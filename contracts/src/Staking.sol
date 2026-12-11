@@ -84,11 +84,9 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
     error Staking__InvalidStakeAmount();
     error Staking__AmountToUnstakeExceedsStakedAmount();
     error Staking__CannotClaimAfterEmergencyWithdraw();
-    error Staking__EmergencyWithdrawalMustBeFullStake();
     error Staking__CannotStakeAfterEmergencyWithdraw();
     error Staking__RewardAmountIsZero();
     error Staking__InvalidRewardRate();
-    error Staking__AmountToWithdrawExceedsStakedAmount();
 
     /////////////////
     /// Modifiers ///
@@ -244,32 +242,19 @@ contract Staking is Ownable, ReentrancyGuard, Pausable {
 
     /**
      * @notice Performs a full emergency withdrawal of the caller's staked tokens.
-     * @param amount The caller's complete staked balance.
      * @dev Emergency withdrawal bypasses the pause mechanism and forfeits all
      *      pending rewards. Partial emergency withdrawals are not permitted.
      *      It deliberately does not use `updateReward`, so users can always recover
      *      their stake even if the reward accounting is faulty.
      *      After emergency withdrawal, the caller cannot claim rewards or create
      *      a new staking position under the current contract design.
-     * @custom:error Staking__InvalidStakeAmount if `amount` is zero.
-     * @custom:error Staking__AmountToWithdrawExceedsStakedAmount if `amount`
-     *      exceeds the caller's staked balance.
-     * @custom:error Staking__EmergencyWithdrawalMustBeFullStake if `amount`
-     *      is less than the caller's complete staked balance.
+     * @custom:error Staking__InvalidStakeAmount if the caller's staked amount is zero.
      */
-    function emergencyWithdrawal(uint256 amount) external nonReentrant {
-        if (amount == 0) {
-            revert Staking__InvalidStakeAmount();
-        }
-
+    function emergencyWithdrawal() external nonReentrant {
         UserInfo storage user = userInfo[msg.sender];
 
-        if (amount > user.stakedAmount) {
-            revert Staking__AmountToWithdrawExceedsStakedAmount();
-        }
-
-        if (amount != user.stakedAmount) {
-            revert Staking__EmergencyWithdrawalMustBeFullStake();
+        if (user.stakedAmount == 0) {
+            revert Staking__InvalidStakeAmount();
         }
 
         uint256 withdrawnAmount = user.stakedAmount;

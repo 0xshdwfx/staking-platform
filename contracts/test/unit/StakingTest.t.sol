@@ -19,7 +19,6 @@ contract StakingTest is Test {
     uint256 public constant STARTING_USER_BALANCE = 10e18;
     uint256 public constant USER_STAKE_AMOUNT = 1e18;
     uint256 public constant USER_UNSTAKE_AMOUNT = 1e18;
-    uint256 public constant USER_EMERGENCY_WITHDRAWAL_AMOUNT = 2e18;
     uint256 public constant TIME_ELAPSED_ONE_DAY = 1 days;
     uint256 public constant TIME_ELAPSED_ONE_YEAR = 365 days;
     uint256 public constant ANNUAL_REWARD_RATE = 1e17;
@@ -323,7 +322,7 @@ contract StakingTest is Test {
 
         vm.warp(block.timestamp + TIME_ELAPSED_ONE_DAY);
 
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         vm.expectRevert(Staking.Staking__CannotClaimAfterEmergencyWithdraw.selector);
         staking.claimReward();
@@ -538,18 +537,10 @@ contract StakingTest is Test {
     //// EmergencyWithdrawal ////
     ////////////////////////////
 
-    function test_RevertIfAmountToWithdrawIsZero() public {
+    function test_EmergencyWithdrawalRevertsIfNothingStaked() public {
         vm.prank(user);
         vm.expectRevert(Staking.Staking__InvalidStakeAmount.selector);
-        staking.emergencyWithdrawal(0);
-    }
-
-    function test_RevertIfAmountToWithdrawExceedsStakedAmount() public {
-        vm.prank(user);
-        staking.stake(USER_STAKE_AMOUNT);
-
-        vm.expectRevert(Staking.Staking__AmountToWithdrawExceedsStakedAmount.selector);
-        staking.emergencyWithdrawal(USER_EMERGENCY_WITHDRAWAL_AMOUNT);
+        staking.emergencyWithdrawal();
     }
 
     function test_EmergencyWithdrawalEmitsEvent() public {
@@ -562,7 +553,7 @@ contract StakingTest is Test {
         vm.expectEmit(true, false, false, true, address(staking));
         emit EmergencyWithdrawal(user, userStakedAmount);
 
-        staking.emergencyWithdrawal(userStakedAmount);
+        staking.emergencyWithdrawal();
 
         vm.stopPrank();
     }
@@ -578,7 +569,7 @@ contract StakingTest is Test {
             "user should not be marked as emergency withdrawn before any emergency withdrawal"
         );
 
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         assertEq(
             staking.emergencyWithdrawn(user),
@@ -589,21 +580,11 @@ contract StakingTest is Test {
         vm.stopPrank();
     }
 
-    function test_EmergencyWithdrawalRevertsForPartialAmount() public {
-        vm.startPrank(user);
-        staking.stake(USER_STAKE_AMOUNT);
-
-        vm.expectRevert(Staking.Staking__EmergencyWithdrawalMustBeFullStake.selector);
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT / 2);
-
-        vm.stopPrank();
-    }
-
     function test_EmergencyWithdrawalClearsStakeAndTotalStaked() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
 
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
 
@@ -630,7 +611,7 @@ contract StakingTest is Test {
         );
 
         // The full emergency exit must forfeit those rewards.
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT * 2);
+        staking.emergencyWithdrawal();
 
         Staking.UserInfo memory userInfoAfterWithdrawal = staking.getUserInfo(user);
 
@@ -648,7 +629,7 @@ contract StakingTest is Test {
     function test_StakeRevertsAfterEmergencyWithdrawal() public {
         vm.startPrank(user);
         staking.stake(USER_STAKE_AMOUNT);
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         vm.expectRevert(Staking.Staking__CannotStakeAfterEmergencyWithdraw.selector);
         staking.stake(USER_STAKE_AMOUNT);
@@ -663,7 +644,7 @@ contract StakingTest is Test {
         staking.pause();
 
         vm.prank(user);
-        staking.emergencyWithdrawal(USER_STAKE_AMOUNT);
+        staking.emergencyWithdrawal();
 
         Staking.UserInfo memory userInfo = staking.getUserInfo(user);
 
