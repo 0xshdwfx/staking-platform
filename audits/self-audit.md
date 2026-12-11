@@ -163,19 +163,19 @@ Assumptions:
 | Informational | 7         |
 | Gas           | 2         |
 
-| ID                                                                                  | Title                                                                 | Severity      | Status                                                                           |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------- |
-| [H-01](#h-01-reward-formula-paid-86400-the-advertised-apr)                          | Reward formula paid ~86,400× the advertised APR                       | High          | Fixed ([`287e7d1`](https://github.com/0xshdwfx/staking-platform/commit/287e7d1)) |
-| [L-01](#l-01-a-pause-forces-users-to-take-a-permanent-exit-to-get-their-stake-back) | A pause forces users to take a permanent exit to get their stake back | Low           | Acknowledged                                                                     |
-| [I-01](#i-01-rounding-always-favours-the-protocol)                                  | Rounding always favours the protocol                                  | Informational | Acknowledged                                                                     |
-| [I-02](#i-02-emergencywithdrawal-skips-updatereward-safe-by-design)                 | `emergencyWithdrawal` skips `updateReward` (safe by design)           | Informational | Acknowledged                                                                     |
-| [I-03](#i-03-unbounded-rwt-minting-and-deployer-pre-mint)                           | Unbounded RWT minting and deployer pre-mint                           | Informational | Acknowledged                                                                     |
-| [I-04](#i-04-centralisation-single-step-ownership-and-instant-rate-changes)         | Centralisation: single-step ownership and instant rate changes        | Informational | Acknowledged                                                                     |
-| [I-05](#i-05-fee-on-transfer-and-rebasing-tokens-not-supported)                     | Fee-on-transfer and rebasing tokens not supported                     | Informational | Acknowledged                                                                     |
-| [I-06](#i-06-emergency-exit-ban-is-per-address-only)                                | Emergency-exit ban is per address only                                | Informational | Acknowledged                                                                     |
-| [I-07](#i-07-code-quality-notes)                                                    | Code quality notes                                                    | Informational | Open                                                                             |
-| [G-01](#g-01-redundant-amount-parameter-in-emergencywithdrawal)                     | Redundant `amount` parameter in `emergencyWithdrawal`                 | Gas           | Open                                                                             |
-| [G-02](#g-02-duplicate-getters-and-unwrapped-modifier)                              | Duplicate getters and unwrapped modifier                              | Gas           | Open                                                                             |
+| ID                                                                                  | Title                                                                 | Severity      | Status                                                                                                                                                     |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [H-01](#h-01-reward-formula-paid-86400-the-advertised-apr)                          | Reward formula paid ~86,400× the advertised APR                       | High          | Fixed ([`287e7d1`](https://github.com/0xshdwfx/staking-platform/commit/287e7d1))                                                                           |
+| [L-01](#l-01-a-pause-forces-users-to-take-a-permanent-exit-to-get-their-stake-back) | A pause forces users to take a permanent exit to get their stake back | Low           | Acknowledged                                                                                                                                               |
+| [I-01](#i-01-rounding-always-favours-the-protocol)                                  | Rounding always favours the protocol                                  | Informational | Acknowledged                                                                                                                                               |
+| [I-02](#i-02-emergencywithdrawal-skips-updatereward-safe-by-design)                 | `emergencyWithdrawal` skips `updateReward` (safe by design)           | Informational | Acknowledged                                                                                                                                               |
+| [I-03](#i-03-unbounded-rwt-minting-and-deployer-pre-mint)                           | Unbounded RWT minting and deployer pre-mint                           | Informational | Acknowledged                                                                                                                                               |
+| [I-04](#i-04-centralisation-single-step-ownership-and-instant-rate-changes)         | Centralisation: single-step ownership and instant rate changes        | Informational | Acknowledged                                                                                                                                               |
+| [I-05](#i-05-fee-on-transfer-and-rebasing-tokens-not-supported)                     | Fee-on-transfer and rebasing tokens not supported                     | Informational | Acknowledged                                                                                                                                               |
+| [I-06](#i-06-emergency-exit-ban-is-per-address-only)                                | Emergency-exit ban is per address only                                | Informational | Acknowledged                                                                                                                                               |
+| [I-07](#i-07-code-quality-notes)                                                    | Code quality notes                                                    | Informational | Fixed (see I-07)                                                                                                                                           |
+| [G-01](#g-01-redundant-amount-parameter-in-emergencywithdrawal)                     | Redundant `amount` parameter in `emergencyWithdrawal`                 | Gas           | Fixed ([`6488652`](https://github.com/0xshdwfx/staking-platform/commit/6488652))                                                                           |
+| [G-02](#g-02-duplicate-getters-and-unwrapped-modifier)                              | Duplicate getters and unwrapped modifier                              | Gas           | Fixed ([`f6062cd`](https://github.com/0xshdwfx/staking-platform/commit/f6062cd), [`5df29d1`](https://github.com/0xshdwfx/staking-platform/commit/5df29d1)) |
 
 ---
 
@@ -329,10 +329,11 @@ After `emergencyWithdrawal`, the address cannot stake again. A user can simply s
 - `RewardRateUpdate` emits only the new rate. Emitting the old rate too helps off-chain tracking.
 - `MAX_REWARD_RATE` is `private`; making it `public` lets users and the frontend read the cap.
 - `unstake` transfers tokens before updating balances (not strict checks-effects-interactions). It is safe because of `nonReentrant` and a standard ERC20, but updating state first is better practice.
+- `claimReward` mints RWT before resetting `pendingRewards` to 0. Safe today because RWT is a standard ERC20 with no callbacks, but "pay out, then reset" is the classic reentrancy pattern. Resetting first (store the amount in a local variable) is better practice.
 - Floating pragma `^0.8.26` and no `solc_version` in `foundry.toml`. Pin a version so builds are reproducible.
 - `contracts/.github/workflows/test.yml` is a leftover workflow that GitHub never runs (only the repo-root `.github/` folder is used). Consider removing it.
 
-**Status:** Open.
+**Status:** Fixed in [`4830601`](https://github.com/0xshdwfx/staking-platform/commit/4830601) (`MAX_REWARD_RATE` public), [`ff823e8`](https://github.com/0xshdwfx/staking-platform/commit/ff823e8) (error renamed), [`b07b094`](https://github.com/0xshdwfx/staking-platform/commit/b07b094) (event emits old rate), [`dd1e6e3`](https://github.com/0xshdwfx/staking-platform/commit/dd1e6e3) (checks-effects-interactions), [`02e310d`](https://github.com/0xshdwfx/staking-platform/commit/02e310d) (solc pinned) and [`d74c271`](https://github.com/0xshdwfx/staking-platform/commit/d74c271) (leftover `.github` removed).
 
 ---
 
@@ -340,16 +341,16 @@ After `emergencyWithdrawal`, the address cannot stake again. A user can simply s
 
 #### G-01: Redundant `amount` parameter in `emergencyWithdrawal`
 
-`amount` must equal the full stake, so the function could read `stakedAmount` itself and drop the parameter and two checks. Kept for now to avoid changing the frontend ABI.
+`amount` must equal the full stake, so the function could read `stakedAmount` itself and drop the parameter and two checks. Frontend will be updated at the Sepolia redeploy.
 
-**Status:** Open.
+**Status:** Fixed in [`6488652`](https://github.com/0xshdwfx/staking-platform/commit/6488652).
 
 #### G-02: Duplicate getters and unwrapped modifier
 
 - `getTotalStaked()` and `getAnnualRewardRate()` duplicate the automatic getters of the `public` variables `totalStaked` and `annualRewardRate`.
 - `forge lint` reports `unwrapped-modifier-logic` for `updateReward` (`Staking.sol:103`): the modifier body is copied into every function that uses it. Moving the logic into an internal function reduces bytecode size.
 
-**Status:** Open.
+**Status:** Fixed in [`f6062cd`](https://github.com/0xshdwfx/staking-platform/commit/f6062cd) (duplicate getters removed) and [`5df29d1`](https://github.com/0xshdwfx/staking-platform/commit/5df29d1) (modifier logic moved to `_updateReward`).
 
 ---
 
