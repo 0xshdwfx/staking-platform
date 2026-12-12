@@ -4,7 +4,7 @@ import { usePendingRewards } from '../hooks/usePendingRewards';
 import { useRewardTokenBalance } from '../hooks/useRewardTokenBalance';
 import { useRewardTokenSymbol } from '../hooks/useRewardTokenSymbol';
 import { useTransactionToast } from '../hooks/useTransactionToast';
-import { formatEther } from 'viem';
+import { formatEther, parseEther } from 'viem';
 
 interface ClaimRewardsProps {
 	isEmergencyWithdrawing: boolean;
@@ -56,7 +56,11 @@ export function ClaimRewards({ isEmergencyWithdrawing }: ClaimRewardsProps) {
 			<div className='mb-6 p-4 rounded-lg bg-slate-700/50 border border-slate-600'>
 				<p className='text-sm text-slate-400 mb-2'>Pending Rewards</p>
 				<p className='text-3xl font-bold text-white'>
-					{parseFloat(formattedRewards).toFixed(4)}
+					{!pendingRewards
+						? '0'
+						: pendingRewards < parseEther('0.0001')
+							? '< 0.0001'
+							: parseFloat(formattedRewards).toFixed(4)}
 				</p>
 				<p className='text-sm text-slate-400 mt-1'>{rewardTokenSymbol}</p>
 			</div>
