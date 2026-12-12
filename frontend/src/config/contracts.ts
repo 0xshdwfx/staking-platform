@@ -3,7 +3,7 @@ export const CONTRACT_ADDRESSES = {
 	stakingToken: '0x98C07d1BAfeAEf7e7D98B02501BC39aB4C91813E',
 	rewardToken: '0x1606a42d56fEb56a837bb4BF831eA6Dc4249aE03',
 	staking: '0x40A264F64beedf051D82E73b5557b8d0FF24821F',
-	faucet: '0x9582D6182dcFE9Dc9F279280B53a841F9e7001cf',
+	faucet: '0x96EAB11dFbdAD8f44cf6D3184DFA1fF4676c716f',
 };
 
 // ABI for the deployed STKFaucet contract
