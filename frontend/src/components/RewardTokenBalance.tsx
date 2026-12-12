@@ -1,21 +1,21 @@
-import { usePendingRewards } from '../hooks/usePendingRewards';
+import { useRewardTokenBalance } from '../hooks/useRewardTokenBalance';
 import { useRewardTokenSymbol } from '../hooks/useRewardTokenSymbol';
 import { formatTokenAmount } from '../utils/formatTokenAmount';
 
-export function PendingRewards() {
-	const { pendingRewards, isLoading, error } = usePendingRewards();
+export function RewardTokenBalance() {
+	const { rewardTokenBalance, isLoading, error } = useRewardTokenBalance();
 	const { symbol: rewardTokenSymbol } = useRewardTokenSymbol();
 
 	if (isLoading)
-		return <div className='text-slate-400'>Loading rewards...</div>;
-	if (error) return <div className='text-red-400'>Error loading rewards</div>;
+		return <div className='text-slate-400'>Loading balance...</div>;
+	if (error) return <div className='text-red-400'>Error loading balance</div>;
 
-	const displayAmount = formatTokenAmount(pendingRewards);
+	const displayAmount = formatTokenAmount(rewardTokenBalance);
 
 	return (
 		<div>
 			<h3 className='text-sm font-semibold uppercase tracking-wide text-slate-400 mb-4'>
-				Pending Rewards
+				RWT Balance
 			</h3>
 			<p className='text-4xl font-bold text-white mb-2'>{displayAmount}</p>
 			<p className='text-sm text-slate-400'>{rewardTokenSymbol}</p>

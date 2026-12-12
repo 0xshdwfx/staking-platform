@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { NextPage } from 'next';
 import Head from 'next/head';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { PendingRewards } from '../components/PendingRewards';
+import { RewardTokenBalance } from '../components/RewardTokenBalance';
 import { StakedAmount } from '../components/StakedAmount';
 import { Stake } from '../components/Stake';
 import { ClaimRewards } from '../components/ClaimRewards';
@@ -44,17 +44,17 @@ const Home: NextPage = () => {
 							<StakedAmount />
 						</div>
 						<div className='rounded-lg border border-slate-700 bg-slate-800 p-6 text-white'>
-							<PendingRewards />
+							<RewardTokenBalance />
 						</div>
 					</div>
 
-						{/* Faucet Section */}
-						<div className='mb-6 rounded-lg border border-purple-700 bg-purple-900/20 p-6 text-white'>
-							<STKFaucet />
-						</div>
+					{/* Faucet Section */}
+					<div className='mb-6 rounded-lg border border-purple-700 bg-purple-900/20 p-6 text-white'>
+						<STKFaucet />
+					</div>
 
-						{/* Actions Section */}
-						<div className='grid gap-6 md:grid-cols-3'>
+					{/* Actions Section */}
+					<div className='grid gap-6 md:grid-cols-3'>
 						<div className='rounded-lg border border-slate-700 bg-slate-800 p-6 text-white'>
 							<Stake />
 						</div>

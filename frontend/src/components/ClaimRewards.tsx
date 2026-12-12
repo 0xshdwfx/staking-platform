@@ -4,7 +4,6 @@ import { usePendingRewards } from '../hooks/usePendingRewards';
 import { useRewardTokenBalance } from '../hooks/useRewardTokenBalance';
 import { useRewardTokenSymbol } from '../hooks/useRewardTokenSymbol';
 import { useTransactionToast } from '../hooks/useTransactionToast';
-import { formatEther, parseEther } from 'viem';
 import { formatTokenAmount } from '../utils/formatTokenAmount';
 
 interface ClaimRewardsProps {
@@ -28,8 +27,6 @@ export function ClaimRewards({ isEmergencyWithdrawing }: ClaimRewardsProps) {
 	const handleClaimReward = () => {
 		claimReward();
 	};
-
-	const formattedRewards = formatTokenAmount(pendingRewards);
 
 	// Toast notifications
 	useTransactionToast({
