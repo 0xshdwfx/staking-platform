@@ -31,8 +31,8 @@ export function EmergencyWithdrawal({
 	const formattedStakedAmount = formatEther(stakedAmount || 0n);
 
 	const handleEmergencyWithdrawal = () => {
-		if (stakedAmount === 0n) return;
-		emergencyWithdrawal(stakedAmount ?? 0n);
+		if (!stakedAmount) return;
+		emergencyWithdrawal();
 	};
 
 	useEffect(() => {
@@ -53,10 +53,10 @@ export function EmergencyWithdrawal({
 
 	// Refetch data after successful withdrawal
 	useEffect(() => {
-			if (isWithdrawalSuccess) {
-				refetchBalance();
-				refetchStaked();
-			}
+		if (isWithdrawalSuccess) {
+			refetchBalance();
+			refetchStaked();
+		}
 	}, [isWithdrawalSuccess, refetchBalance, refetchStaked]);
 
 	return (
@@ -70,30 +70,30 @@ export function EmergencyWithdrawal({
 				rewards
 			</p>
 
-				<p className='text-sm text-slate-400 mb-4'>
-					Full balance available:{' '}
-					<span className='text-white font-semibold'>
-						{parseFloat(formattedStakedAmount).toFixed(4)} {stakingTokenSymbol}
-					</span>
-				</p>
+			<p className='text-sm text-slate-400 mb-4'>
+				Full balance available:{' '}
+				<span className='text-white font-semibold'>
+					{parseFloat(formattedStakedAmount).toFixed(4)} {stakingTokenSymbol}
+				</span>
+			</p>
 
-				<p className='text-xs text-slate-500 mb-4'>
-					Emergency withdrawal returns your full staked balance, forfeits pending
-					rewards, and permanently closes this wallet's staking position.
-				</p>
+			<p className='text-xs text-slate-500 mb-4'>
+				Emergency withdrawal returns your full staked balance, forfeits pending
+				rewards, and permanently closes this wallet's staking position.
+			</p>
 
-				<button
-					onClick={handleEmergencyWithdrawal}
-					disabled={
-						isWithdrawalPending ||
-						isWithdrawalConfirming ||
-						!address ||
-						stakedAmount === 0n
-					}
-					className='w-full px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer'
-				>
-					{isWithdrawalPending ? 'Withdrawing...' : 'Withdraw Full Balance'}
-				</button>
+			<button
+				onClick={handleEmergencyWithdrawal}
+				disabled={
+					isWithdrawalPending ||
+					isWithdrawalConfirming ||
+					!address ||
+					stakedAmount === 0n
+				}
+				className='w-full px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer'
+			>
+				{isWithdrawalPending ? 'Withdrawing...' : 'Withdraw Full Balance'}
+			</button>
 		</div>
 	);
 }

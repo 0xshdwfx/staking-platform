@@ -23,7 +23,7 @@ A secure and efficient ERC20 staking platform that allows users to stake STK tok
 - **Emergency Withdrawal:** Terminal full-exit mechanism that immediately returns principal and forfeits pending rewards
 - **Real-time Tracking:** Live reward calculations and balance updates
 - **Professional UI:** Responsive Tailwind CSS interface with transaction notifications
-- **Contract Verification:** All smart contracts verified on Etherscan for transparency
+- **Contract Verification:** All smart contracts verified on Etherscan and Sourcify for transparency
 
 ---
 
@@ -50,7 +50,7 @@ If STK is not displayed automatically, import the current STK contract address s
 ### 2. View Your Stats
 
 - **Staked Amount:** See how much STK you have locked in staking
-- **Pending Rewards:** View earned RWT tokens (updates in real-time)
+- **RWT Balance:** View earned RWT tokens (updates in real-time)
 
 ### 3. Stake Tokens
 
@@ -83,14 +83,14 @@ If STK is not displayed automatically, import the current STK contract address s
 
 ## Smart Contracts
 
-All contracts are deployed on **Sepolia Testnet** and verified on Etherscan.
+All contracts are deployed on **Sepolia Testnet** and verified on Etherscan and Sourcify.
 
-| Contract               | Address                                      | Verified Source                                                                                   |
-| ---------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Staking**            | `0x311124F2053389962ba2F3D389687Cb0d07c27F4` | [View Code](https://sepolia.etherscan.io/address/0x311124F2053389962ba2F3D389687Cb0d07c27F4#code) |
-| **StakingToken (STK)** | `0xd0Db12859F3200e7b947b823F10dc7A460328C03` | [View Code](https://sepolia.etherscan.io/address/0xd0Db12859F3200e7b947b823F10dc7A460328C03#code) |
-| **RewardToken (RWT)**  | `0x952F36979E0b61d81f86dbfDB36c16535713757A` | [View Code](https://sepolia.etherscan.io/address/0x952F36979E0b61d81f86dbfDB36c16535713757A#code) |
-| **STKFaucet**          | `0x9582D6182dcFE9Dc9F279280B53a841F9e7001cf` | [View Code](https://sepolia.etherscan.io/address/0x9582d6182dcfe9dc9f279280b53a841f9e7001cf#code) |
+| Contract               | Address                                      | Verified Source                                                                                                                                                                               |
+| ---------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Staking**            | `0x40A264F64beedf051D82E73b5557b8d0FF24821F` | [Etherscan](https://sepolia.etherscan.io/address/0x40A264F64beedf051D82E73b5557b8d0FF24821F#code) · [Sourcify](https://repo.sourcify.dev/11155111/0x40A264F64beedf051D82E73b5557b8d0FF24821F) |
+| **StakingToken (STK)** | `0x98C07d1BAfeAEf7e7D98B02501BC39aB4C91813E` | [Etherscan](https://sepolia.etherscan.io/address/0x98C07d1BAfeAEf7e7D98B02501BC39aB4C91813E#code) · [Sourcify](https://repo.sourcify.dev/11155111/0x98C07d1BAfeAEf7e7D98B02501BC39aB4C91813E) |
+| **RewardToken (RWT)**  | `0x1606a42d56fEb56a837bb4BF831eA6Dc4249aE03` | [Etherscan](https://sepolia.etherscan.io/address/0x1606a42d56fEb56a837bb4BF831eA6Dc4249aE03#code) · [Sourcify](https://repo.sourcify.dev/11155111/0x1606a42d56fEb56a837bb4BF831eA6Dc4249aE03) |
+| **STKFaucet**          | `0x96EAB11dFbdAD8f44cf6D3184DFA1fF4676c716f` | [Etherscan](https://sepolia.etherscan.io/address/0x96EAB11dFbdAD8f44cf6D3184DFA1fF4676c716f#code) · [Sourcify](https://repo.sourcify.dev/11155111/0x96EAB11dFbdAD8f44cf6D3184DFA1fF4676c716f) |
 
 ---
 
@@ -102,46 +102,53 @@ Rewards accumulate continuously based on:
 
 - **Your staked amount** (STK)
 - **Time staked** (seconds since last action)
-- **Annual reward rate** (10% annual; retained legacy daily-rate naming in the contract interface)
+- **Annual reward rate** (10% annual, stored as annualRewardRate = 1e17; owner-adjustable up to MAX_REWARD_RATE = 20%)
 
 ### Formula
 
-Reward = (Staked Amount × Time Elapsed × Annual Rate) / (365 days)
+```
+rewardPerToken += annualRewardRate × Δt / 365 days
+earned = stakedAmount × (rewardPerToken − rewardPerTokenPaid) / 1e18 + pendingRewards
+```
 
 ### Example
 
 Stake 1 STK for 1 day at 10% annual rate:
 
-Reward = (1 × 86,400 seconds × 0.1) / (31,536,000 seconds) ≈ 0.000274 RWT
+```
+Reward = (1 × 86,400 seconds × 0.1) / 31,536,000 seconds ≈ 0.000274 RWT
+```
 
 ### Key Points
 
-- Rewards are **calculated in real-time** but only "finalized" when you stake, unstake, or claim
+- Rewards are **calculated in real-time** but only "finalised" when you stake, unstake, or claim, or when the owner calls setRewardRate()
 - You can claim rewards **anytime** without unstaking
 - Pending rewards are **preserved** when you unstake (only forfeited in emergency withdrawal)
 
 ### Reward Accounting
 
-Rewards use global reward-per-token accounting (the Synthetix `StakingRewards` pattern). Every stake, unstake, claim and `setRewardRate()` call checkpoints accrued rewards first, so a rate change applies only from that moment forward. Time that has already passed keeps the rate that was active then. This is covered by the Foundry test `test_RewardRateChangeDoesNotApplyRetroactively()`..
+Rewards use global reward-per-token accounting (the Synthetix `StakingRewards` pattern). Every stake, unstake, claim and `setRewardRate()` call checkpoints accrued rewards first, so a rate change applies only from that moment forward. Time that has already passed keeps the rate that was active then. This is covered by the Foundry test `test_RewardRateChangeDoesNotApplyRetroactively()`.
 
 ---
 
 ## Implementation Scope and Limitations
 
-The current implementation deliberately preserves the existing application architecture and public interface while applying targeted contract hardening:
+The contract uses reward-per-token accounting (the Synthetix pattern): one global accumulator tracks rewards, so each action costs the same gas no matter how many users stake. Key design decisions:
 
-- Emergency withdrawal is a terminal full exit: partial withdrawals revert, pending rewards are forfeited, and post-exit staking is blocked; the frontend reflects this terminal state
+- Emergency withdrawal is a terminal full exit: it always withdraws the full stake, pending rewards are forfeited, and post-exit staking is blocked; the frontend reflects this terminal state
 - The staking contract can be paused by the owner; staking and unstaking are unavailable while paused, while emergency withdrawal remains available
 - OpenZeppelin `SafeERC20` is used for staking, unstaking, and emergency-withdrawal token transfers
 - Reward tokens are minted by the staking contract without a prefunded reward reserve or hard emission cap
 - The staking contract assumes standard ERC20 transfer behaviour, where the amount requested is the amount received. Fee-on-transfer and deflationary tokens are not supported because the contract does not account for a difference between the requested transfer amount and the amount actually received.
 - The self-service faucet is funded with a finite STK reserve; each wallet address can claim only once
 
-These trade-offs are intentional for this Sepolia portfolio demonstration. The Foundry test suite passes.
+These trade-offs are intentional for this Sepolia portfolio demonstration. The Foundry suite (unit, fuzz and invariant tests) passes in CI. See the [self-audit report](audits/self-audit.md) for details.
 
 ---
 
 ## Security
+
+Self-audit report: [audits/self-audit.md](audits/self-audit.md)
 
 ### Post-mortems
 
@@ -174,7 +181,7 @@ the root cause, why the tests missed it, how it was proven, and the fix.
 
 ### Smart Contracts
 
-- **Solidity** 0.8.26
+- **Solidity** ^0.8.26 (compiled with 0.8.30, pinned in foundry.toml)
 - **Foundry** (compilation & testing)
 - **OpenZeppelin** contracts (ERC20, Ownable, Pausable, ReentrancyGuard)
 
@@ -195,7 +202,7 @@ the root cause, why the tests missed it, how it was proven, and the fix.
 ### Prerequisites
 
 - Node.js 18+
-- Foundry
+- Foundry ≥ 1.10
 - Git
 
 ### Frontend Setup
@@ -214,28 +221,36 @@ forge build
 forge test
 ```
 
-The project also includes a focused Foundry invariant suite covering staking-token solvency and emergency-withdrawal finality. The suite passed 1,000 randomized runs and 500,000 generated handler calls for each invariant:
+The fuzz suite covers staking, unstaking, reward accrual and claiming with randomised inputs:
+
+```bash
+forge test --match-path "test/fuzz/*"
+```
+
+The project also includes a focused Foundry invariant suite covering staking-token solvency and emergency-withdrawal finality. The suite passed 1,000 randomised runs and 500,000 generated handler calls for each invariant:
 
 ```bash
 FOUNDRY_INVARIANT_RUNS=1000 forge test \
   --match-path "test/invariant/StakingInvariantTest.t.sol"
 ```
 
+### Deploy to Sepolia
+
+Requires a Foundry keystore account (`cast wallet import`) and `SEPOLIA_RPC_URL`.
+
+```bash
+forge script script/Deploy.s.sol --rpc-url $SEPOLIA_RPC_URL --account <keystore> --broadcast --slow
+forge script script/DeploySTKFaucet.s.sol --rpc-url $SEPOLIA_RPC_URL --account <keystore> --broadcast --slow
+```
+
 ## Portfolio
 
-This project is part of my Web3 development portfolio showcasing:
-
-- Full-stack dApp development
-- Smart contract design & security
-- Professional frontend UI/UX
-- Production-grade code quality
-
-[View Full Portfolio](https://www.0xs.to/)
+Part of my smart contract portfolio. [View Full Portfolio](https://www.0xs.to/)
 
 ## Support
 
 For issues:
 
-1. Check the verified contract code on Etherscan
+1. Check the verified contract code on Etherscan or Sourcify
 2. Review the transaction details in your wallet
 3. Ensure you're on Sepolia testnet

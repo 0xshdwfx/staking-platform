@@ -12,7 +12,7 @@ export function usePendingRewards() {
 	} = useReadContract({
 		address: CONTRACT_ADDRESSES.staking as `0x${string}`,
 		abi: STAKING_ABI,
-		functionName: 'pendingRewards',
+		functionName: 'earned',
 		args: [address],
 		query: {
 			enabled: !!address,

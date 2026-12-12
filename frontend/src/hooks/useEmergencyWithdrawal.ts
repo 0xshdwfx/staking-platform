@@ -14,12 +14,11 @@ export function useEmergencyWithdrawal() {
 		hash,
 	});
 
-	const emergencyWithdrawal = (amount: bigint) => {
+	const emergencyWithdrawal = () => {
 		writeContract({
 			address: CONTRACT_ADDRESSES.staking as `0x${string}`,
 			abi: STAKING_ABI,
 			functionName: 'emergencyWithdrawal',
-			args: [amount],
 			account: address,
 		});
 	};
