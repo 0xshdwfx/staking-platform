@@ -5,6 +5,6 @@
 
 export interface UserInfo {
 	stakedAmount: bigint;
-	lastRewardTime: bigint;
 	pendingRewards: bigint;
+	rewardPerTokenPaid: bigint;
 }
