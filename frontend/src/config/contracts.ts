@@ -1,8 +1,8 @@
 // Contract addresses from the Sepolia deployment
 export const CONTRACT_ADDRESSES = {
-	stakingToken: '0xd0Db12859F3200e7b947b823F10dc7A460328C03',
-	rewardToken: '0x952F36979E0b61d81f86dbfDB36c16535713757A',
-	staking: '0x311124F2053389962ba2F3D389687Cb0d07c27F4',
+	stakingToken: '0x98C07d1BAfeAEf7e7D98B02501BC39aB4C91813E',
+	rewardToken: '0x1606a42d56fEb56a837bb4BF831eA6Dc4249aE03',
+	staking: '0x40A264F64beedf051D82E73b5557b8d0FF24821F',
 	faucet: '0x9582D6182dcFE9Dc9F279280B53a841F9e7001cf',
 };
 
@@ -17,7 +17,7 @@ export const STK_FAUCET_ABI = [
 	},
 	{
 		type: 'function',
-			name: 'CLAIM_AMOUNT',
+		name: 'CLAIM_AMOUNT',
 		inputs: [],
 		outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
 		stateMutability: 'view',
@@ -38,7 +38,7 @@ export const STK_FAUCET_ABI = [
 	},
 	{
 		type: 'function',
-			name: 'STAKING_TOKEN',
+		name: 'STAKING_TOKEN',
 		inputs: [],
 		outputs: [{ name: '', type: 'address', internalType: 'contract IERC20' }],
 		stateMutability: 'view',
@@ -125,9 +125,26 @@ export const STAKING_ABI = [
 				type: 'address',
 				internalType: 'address',
 			},
-			{ name: '_rewardToken', type: 'address', internalType: 'address' },
+			{
+				name: '_rewardToken',
+				type: 'address',
+				internalType: 'address',
+			},
 		],
 		stateMutability: 'nonpayable',
+	},
+	{
+		type: 'function',
+		name: 'MAX_REWARD_RATE',
+		inputs: [],
+		outputs: [
+			{
+				name: '',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
+		stateMutability: 'view',
 	},
 	{
 		type: 'function',
@@ -146,14 +163,26 @@ export const STAKING_ABI = [
 		type: 'function',
 		name: 'STAKING_TOKEN',
 		inputs: [],
-		outputs: [{ name: '', type: 'address', internalType: 'contract IERC20' }],
+		outputs: [
+			{
+				name: '',
+				type: 'address',
+				internalType: 'contract IERC20',
+			},
+		],
 		stateMutability: 'view',
 	},
 	{
 		type: 'function',
-		name: 'calculateReward',
-		inputs: [{ name: '_user', type: 'address', internalType: 'address' }],
-		outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+		name: 'annualRewardRate',
+		inputs: [],
+		outputs: [
+			{
+				name: '',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
 		stateMutability: 'view',
 	},
 	{
@@ -165,36 +194,59 @@ export const STAKING_ABI = [
 	},
 	{
 		type: 'function',
-		name: 'dailyRewardRate',
-		inputs: [],
-		outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+		name: 'earned',
+		inputs: [
+			{
+				name: '_user',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
+		outputs: [
+			{
+				name: '',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
 		stateMutability: 'view',
 	},
 	{
 		type: 'function',
 		name: 'emergencyWithdrawal',
-		inputs: [{ name: 'amount', type: 'uint256', internalType: 'uint256' }],
+		inputs: [],
 		outputs: [],
 		stateMutability: 'nonpayable',
 	},
 	{
 		type: 'function',
-		name: 'getDailyRewardRate',
-		inputs: [],
-		outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
-		stateMutability: 'view',
-	},
-	{
-		type: 'function',
-		name: 'getTotalStaked',
-		inputs: [],
-		outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+		name: 'emergencyWithdrawn',
+		inputs: [
+			{
+				name: '',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
+		outputs: [
+			{
+				name: '',
+				type: 'bool',
+				internalType: 'bool',
+			},
+		],
 		stateMutability: 'view',
 	},
 	{
 		type: 'function',
 		name: 'getUserInfo',
-		inputs: [{ name: '_user', type: 'address', internalType: 'address' }],
+		inputs: [
+			{
+				name: '_user',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
 		outputs: [
 			{
 				name: '',
@@ -207,12 +259,12 @@ export const STAKING_ABI = [
 						internalType: 'uint256',
 					},
 					{
-						name: 'lastRewardTime',
+						name: 'pendingRewards',
 						type: 'uint256',
 						internalType: 'uint256',
 					},
 					{
-						name: 'pendingRewards',
+						name: 'rewardPerTokenPaid',
 						type: 'uint256',
 						internalType: 'uint256',
 					},
@@ -223,9 +275,28 @@ export const STAKING_ABI = [
 	},
 	{
 		type: 'function',
+		name: 'lastUpdateTime',
+		inputs: [],
+		outputs: [
+			{
+				name: '',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
+		stateMutability: 'view',
+	},
+	{
+		type: 'function',
 		name: 'owner',
 		inputs: [],
-		outputs: [{ name: '', type: 'address', internalType: 'address' }],
+		outputs: [
+			{
+				name: '',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
 		stateMutability: 'view',
 	},
 	{
@@ -235,25 +306,17 @@ export const STAKING_ABI = [
 		outputs: [],
 		stateMutability: 'nonpayable',
 	},
-		{
-			type: 'function',
-			name: 'paused',
-			inputs: [],
-			outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
-			stateMutability: 'view',
-		},
-		{
-			type: 'function',
-			name: 'emergencyWithdrawn',
-			inputs: [{ name: '', type: 'address', internalType: 'address' }],
-			outputs: [{ name: '', type: 'bool', internalType: 'bool' }],
-			stateMutability: 'view',
-		},
 	{
 		type: 'function',
-		name: 'pendingRewards',
-		inputs: [{ name: '_user', type: 'address', internalType: 'address' }],
-		outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+		name: 'paused',
+		inputs: [],
+		outputs: [
+			{
+				name: '',
+				type: 'bool',
+				internalType: 'bool',
+			},
+		],
 		stateMutability: 'view',
 	},
 	{
@@ -265,15 +328,53 @@ export const STAKING_ABI = [
 	},
 	{
 		type: 'function',
+		name: 'rewardPerToken',
+		inputs: [],
+		outputs: [
+			{
+				name: '',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
+		stateMutability: 'view',
+	},
+	{
+		type: 'function',
+		name: 'rewardPerTokenStored',
+		inputs: [],
+		outputs: [
+			{
+				name: '',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
+		stateMutability: 'view',
+	},
+	{
+		type: 'function',
 		name: 'setRewardRate',
-		inputs: [{ name: 'newRate', type: 'uint256', internalType: 'uint256' }],
+		inputs: [
+			{
+				name: 'newRate',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
 		outputs: [],
 		stateMutability: 'nonpayable',
 	},
 	{
 		type: 'function',
 		name: 'stake',
-		inputs: [{ name: 'amount', type: 'uint256', internalType: 'uint256' }],
+		inputs: [
+			{
+				name: 'amount',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
 		outputs: [],
 		stateMutability: 'nonpayable',
 	},
@@ -281,13 +382,25 @@ export const STAKING_ABI = [
 		type: 'function',
 		name: 'totalStaked',
 		inputs: [],
-		outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+		outputs: [
+			{
+				name: '',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
 		stateMutability: 'view',
 	},
 	{
 		type: 'function',
 		name: 'transferOwnership',
-		inputs: [{ name: 'newOwner', type: 'address', internalType: 'address' }],
+		inputs: [
+			{
+				name: 'newOwner',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
 		outputs: [],
 		stateMutability: 'nonpayable',
 	},
@@ -301,14 +414,26 @@ export const STAKING_ABI = [
 	{
 		type: 'function',
 		name: 'unstake',
-		inputs: [{ name: 'amount', type: 'uint256', internalType: 'uint256' }],
+		inputs: [
+			{
+				name: 'amount',
+				type: 'uint256',
+				internalType: 'uint256',
+			},
+		],
 		outputs: [],
 		stateMutability: 'nonpayable',
 	},
 	{
 		type: 'function',
 		name: 'userInfo',
-		inputs: [{ name: '', type: 'address', internalType: 'address' }],
+		inputs: [
+			{
+				name: '',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
 		outputs: [
 			{
 				name: 'stakedAmount',
@@ -316,12 +441,12 @@ export const STAKING_ABI = [
 				internalType: 'uint256',
 			},
 			{
-				name: 'lastRewardTime',
+				name: 'pendingRewards',
 				type: 'uint256',
 				internalType: 'uint256',
 			},
 			{
-				name: 'pendingRewards',
+				name: 'rewardPerTokenPaid',
 				type: 'uint256',
 				internalType: 'uint256',
 			},
@@ -403,6 +528,12 @@ export const STAKING_ABI = [
 		name: 'RewardRateUpdate',
 		inputs: [
 			{
+				name: 'oldRate',
+				type: 'uint256',
+				indexed: false,
+				internalType: 'uint256',
+			},
+			{
 				name: 'newRate',
 				type: 'uint256',
 				indexed: false,
@@ -462,19 +593,54 @@ export const STAKING_ABI = [
 		],
 		anonymous: false,
 	},
-	{ type: 'error', name: 'EnforcedPause', inputs: [] },
-	{ type: 'error', name: 'ExpectedPause', inputs: [] },
+	{
+		type: 'error',
+		name: 'EnforcedPause',
+		inputs: [],
+	},
+	{
+		type: 'error',
+		name: 'ExpectedPause',
+		inputs: [],
+	},
 	{
 		type: 'error',
 		name: 'OwnableInvalidOwner',
-		inputs: [{ name: 'owner', type: 'address', internalType: 'address' }],
+		inputs: [
+			{
+				name: 'owner',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
 	},
 	{
 		type: 'error',
 		name: 'OwnableUnauthorizedAccount',
-		inputs: [{ name: 'account', type: 'address', internalType: 'address' }],
+		inputs: [
+			{
+				name: 'account',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
 	},
-	{ type: 'error', name: 'ReentrancyGuardReentrantCall', inputs: [] },
+	{
+		type: 'error',
+		name: 'ReentrancyGuardReentrantCall',
+		inputs: [],
+	},
+	{
+		type: 'error',
+		name: 'SafeERC20FailedOperation',
+		inputs: [
+			{
+				name: 'token',
+				type: 'address',
+				internalType: 'address',
+			},
+		],
+	},
 	{
 		type: 'error',
 		name: 'Staking__AmountToUnstakeExceedsStakedAmount',
@@ -482,16 +648,7 @@ export const STAKING_ABI = [
 	},
 	{
 		type: 'error',
-		name: 'Staking__AmountToWithdrawExceedsStakedAmount',
-		inputs: [],
-	},
-	{ type: 'error', name: 'Staking__ExcessiveRewardRate', inputs: [] },
-	{ type: 'error', name: 'Staking__InvalidStakeAmount', inputs: [] },
-	{ type: 'error', name: 'Staking__InvalidTokenAddress', inputs: [] },
-	{ type: 'error', name: 'Staking__InvalidUserAddress', inputs: [] },
-	{
-		type: 'error',
-		name: 'Staking__EmergencyWithdrawalMustBeFullStake',
+		name: 'Staking__CannotClaimAfterEmergencyWithdraw',
 		inputs: [],
 	},
 	{
@@ -499,8 +656,26 @@ export const STAKING_ABI = [
 		name: 'Staking__CannotStakeAfterEmergencyWithdraw',
 		inputs: [],
 	},
-	{ type: 'error', name: 'Staking__RewardAmountIsZero', inputs: [] },
-	{ type: 'error', name: 'Staking__TransferFailed', inputs: [] },
+	{
+		type: 'error',
+		name: 'Staking__InvalidRewardRate',
+		inputs: [],
+	},
+	{
+		type: 'error',
+		name: 'Staking__InvalidStakeAmount',
+		inputs: [],
+	},
+	{
+		type: 'error',
+		name: 'Staking__InvalidTokenAddress',
+		inputs: [],
+	},
+	{
+		type: 'error',
+		name: 'Staking__RewardAmountIsZero',
+		inputs: [],
+	},
 ];
 
 export const REWARD_TOKEN_ABI = [
