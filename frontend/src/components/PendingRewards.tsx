@@ -1,6 +1,6 @@
 import { usePendingRewards } from '../hooks/usePendingRewards';
 import { useRewardTokenSymbol } from '../hooks/useRewardTokenSymbol';
-import { formatEther, parseEther } from 'viem';
+import { formatTokenAmount } from '../utils/formatTokenAmount';
 
 export function PendingRewards() {
 	const { pendingRewards, isLoading, error } = usePendingRewards();
@@ -10,12 +10,7 @@ export function PendingRewards() {
 		return <div className='text-slate-400'>Loading rewards...</div>;
 	if (error) return <div className='text-red-400'>Error loading rewards</div>;
 
-	const formattedRewards = formatEther(pendingRewards ?? 0n);
-	const displayAmount = !pendingRewards
-		? '0'
-		: pendingRewards < parseEther('0.0001')
-			? '< 0.0001'
-			: parseFloat(formattedRewards).toFixed(4);
+	const displayAmount = formatTokenAmount(pendingRewards);
 
 	return (
 		<div>
