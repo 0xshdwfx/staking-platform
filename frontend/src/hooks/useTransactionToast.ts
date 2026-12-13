@@ -70,34 +70,28 @@ function parseErrorMessage(
 			return 'Invalid stake amount - must be greater than 0';
 		if (functionName === 'unstake')
 			return 'Unstake amount must be greater than 0';
-		if (functionName === 'emergencyWithdrawal')
-			return 'Withdrawal amount must be greater than 0';
-		if (functionName === 'claimReward') return 'No pending rewards to claim';
 	}
 
 	// Generic error checks
-	if (errorText.includes('InvalidStakeAmount'))
-		return 'Invalid stake amount';
+	if (errorText.includes('InvalidStakeAmount')) return 'Invalid stake amount';
 	if (errorText.includes('AmountToUnstakeExceedsStakedAmount'))
 		return 'Cannot unstake more than your staked amount';
-	if (errorText.includes('AmountToWithdrawExceedsStakedAmount'))
-		return 'Cannot withdraw more than your staked amount';
 	if (errorText.includes('RewardAmountIsZero'))
 		return 'No pending rewards to claim';
 	if (errorText.includes('InsufficientAllowance'))
 		return 'Insufficient token allowance';
-		if (errorText.includes('InsufficientBalance'))
-			return 'Insufficient token balance';
-		if (
-			operation === 'claimStk' &&
-			errorText.includes('STKFaucet__AlreadyClaimed')
-		)
-			return 'This wallet has already claimed its STK allocation.';
-		if (
-			operation === 'claimStk' &&
-			errorText.includes('STKFaucet__InsufficientFaucetBalance')
-		)
-			return 'The STK faucet is temporarily empty. Please try again later.';
+	if (errorText.includes('InsufficientBalance'))
+		return 'Insufficient token balance';
+	if (
+		operation === 'claimStk' &&
+		errorText.includes('STKFaucet__AlreadyClaimed')
+	)
+		return 'This wallet has already claimed its STK allocation.';
+	if (
+		operation === 'claimStk' &&
+		errorText.includes('STKFaucet__InsufficientFaucetBalance')
+	)
+		return 'The STK faucet is temporarily empty. Please try again later.';
 	if (
 		operation === 'stake' &&
 		errorText.includes('CannotStakeAfterEmergencyWithdraw')
@@ -117,7 +111,8 @@ function parseErrorMessage(
 		return 'Approval unavailable: this wallet has insufficient Sepolia ETH for gas.';
 	}
 
-	if (isGasEstimationError) return 'Transaction could not be estimated. Check your STK balance and Sepolia ETH.';
+	if (isGasEstimationError)
+		return 'Transaction could not be estimated. Check your STK balance and Sepolia ETH.';
 	if (errorStr.includes('User rejected')) return 'Transaction rejected';
 
 	return errorStr.substring(0, 100);
@@ -173,7 +168,7 @@ export function useTransactionToast(config: TransactionToastConfig) {
 	useEffect(() => {
 		if (error) {
 			toast.dismiss();
-				const friendlyMessage = parseErrorMessage(error, operation);
+			const friendlyMessage = parseErrorMessage(error, operation);
 			toast.error(friendlyMessage, {
 				duration: 10000,
 				style: {
