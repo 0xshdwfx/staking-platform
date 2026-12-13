@@ -75,7 +75,7 @@ If STK is not displayed automatically, import the current STK contract address s
 
 - Use only when you need an immediate full exit
 - **⚠️ Warning:** Forfeits all pending rewards
-- The full staked balance must be withdrawn; partial emergency withdrawals revert
+- The full staked balance will always be withdrawn
 - Transfers the complete staked STK balance immediately
 - The address cannot stake again after an emergency withdrawal under the current terminal-state design; the frontend displays this restriction and disables staking controls
 
