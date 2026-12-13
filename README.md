@@ -210,6 +210,7 @@ the root cause, why the tests missed it, how it was proven, and the fix.
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local   # then add your Alchemy API key
 npm run dev
 ```
 
