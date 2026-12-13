@@ -95,6 +95,8 @@ All files at commit [`e8f02f7`](https://github.com/0xshdwfx/staking-platform/com
 
 The Sepolia contracts (staking at `0x311124F2053389962ba2F3D389687Cb0d07c27F4`) were deployed in September 2026, **before** the H-01 fix and the reward-per-token rewrite. The live deployment still has H-01. A redeploy from the reviewed commit is planned after this report.
 
+> **Update (2026-12-12):** Redeployed from the fixed code. Live Staking contract: 0x40A264F64beedf051D82E73b5557b8d0FF24821F (verified on Etherscan and Sourcify). The live demo no longer has H-01.
+
 ---
 
 ## 4. Roles and trust assumptions
@@ -208,7 +210,7 @@ Stake 1 STK, warp 365 days, claim. Expected 0.1e18 RWT; the old code gave 8640e1
 **Recommendation:**
 Use Solidity time units (`days`) for time maths, and assert against hand-calculated values in tests.
 
-**Status:** Fixed in [`287e7d1`](https://github.com/0xshdwfx/staking-platform/commit/287e7d1). The current `rewardPerToken()` divides by `365 days`. Full post-mortem: [`docs/BugRewardFormula.md`](../docs/BugRewardFormula.md). Note: the live Sepolia contract still has this bug until it is redeployed (see [Scope](#important-note-on-the-live-deployment)).
+**Status:** Fixed in [`287e7d1`](https://github.com/0xshdwfx/staking-platform/commit/287e7d1). The current `rewardPerToken()` divides by `365 days`. Full post-mortem: [`docs/BugRewardFormula.md`](../docs/BugRewardFormula.md). Redeployed to Sepolia on 2026-12-12, so the live contract no longer has this bug (see [Scope](#important-note-on-the-live-deployment)).
 
 ---
 
@@ -396,4 +398,4 @@ Static checks: `forge fmt --check` passes. `forge lint` on `src/` reports one no
 
 <!-- 3-5 sentences: overall state, the most important issue, and what you would do next. -->
 
-The one serious bug found (H-01, a seconds-vs-days unit error) is fixed and covered by a known-answer test and fuzz tests. The current reward-per-token accounting was reviewed and no new High or Medium issues were found. The remaining items are a pause design trade-off (L-01) and informational or gas notes, most of which are already documented in the README. Before any real-value deployment, the protocol would need a capped or pre-funded reward source, two-step ownership with a timelock, and an independent audit. The Sepolia deployment should be redeployed from this commit so that the live demo no longer has H-01.
+The one serious bug found (H-01, a seconds-vs-days unit error) is fixed and covered by a known-answer test and fuzz tests. The current reward-per-token accounting was reviewed and no new High or Medium issues were found. The remaining items are a pause design trade-off (L-01) and informational or gas notes, most of which are already documented in the README. Before any real-value deployment, the protocol would need a capped or pre-funded reward source, two-step ownership with a timelock, and an independent audit. The Sepolia deployment has since been redeployed from the fixed code (2026-12-12), so the live demo no longer has H-01.
