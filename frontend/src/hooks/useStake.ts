@@ -14,17 +14,15 @@ type StakePreflightResult =
 	  };
 
 export function useStake() {
-	const { address } = useAccount();	
-	const {
-		data: emergencyWithdrawn,
-		refetch: refetchEmergencyWithdrawn,
-	} = useReadContract({
-		address: CONTRACT_ADDRESSES.staking as `0x${string}`,
-		abi: STAKING_ABI,
-		functionName: 'emergencyWithdrawn',
-		args: [address],
-		query: { enabled: Boolean(address), refetchInterval: false },
-	});
+	const { address } = useAccount();
+	const { data: emergencyWithdrawn, refetch: refetchEmergencyWithdrawn } =
+		useReadContract({
+			address: CONTRACT_ADDRESSES.staking as `0x${string}`,
+			abi: STAKING_ABI,
+			functionName: 'emergencyWithdrawn',
+			args: address ? [address] : undefined,
+			query: { enabled: !!address, refetchInterval: false },
+		});
 	const { data: paused, refetch: refetchPaused } = useReadContract({
 		address: CONTRACT_ADDRESSES.staking as `0x${string}`,
 		abi: STAKING_ABI,

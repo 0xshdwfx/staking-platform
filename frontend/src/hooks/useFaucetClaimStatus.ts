@@ -15,11 +15,11 @@ export function useFaucetClaimStatus() {
 		chainId: sepolia.id,
 		abi: STK_FAUCET_ABI,
 		functionName: 'hasClaimed',
-		args: [address],
-			query: {
-				enabled: Boolean(address),
-				refetchInterval: false,
-			},
+		args: address ? [address] : undefined,
+		query: {
+			enabled: !!address,
+			refetchInterval: false,
+		},
 	});
 
 	return {

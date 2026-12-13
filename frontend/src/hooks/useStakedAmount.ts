@@ -14,7 +14,7 @@ export function useStakedAmount() {
 		address: CONTRACT_ADDRESSES.staking as `0x${string}`,
 		abi: STAKING_ABI,
 		functionName: 'getUserInfo',
-		args: [address],
+		args: address ? [address] : undefined,
 		query: {
 			enabled: !!address, // Only query if address exists
 			refetchInterval: 3000, // Refetch every 3 seconds

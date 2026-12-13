@@ -13,7 +13,7 @@ export function useRewardTokenBalance() {
 		address: CONTRACT_ADDRESSES.rewardToken as `0x${string}`,
 		abi: REWARD_TOKEN_ABI,
 		functionName: 'balanceOf',
-		args: [address],
+		args: address ? [address] : undefined,
 		query: {
 			enabled: !!address, // Only query if address exists
 			refetchInterval: 3000, // Refetch every 3 seconds

@@ -8,7 +8,7 @@ export function useStakingTokenAllowance() {
 		address: CONTRACT_ADDRESSES.stakingToken as `0x${string}`,
 		abi: STAKING_TOKEN_ABI,
 		functionName: 'allowance',
-		args: [address, CONTRACT_ADDRESSES.staking],
+		args: address ? [address, CONTRACT_ADDRESSES.staking] : undefined,
 		query: {
 			enabled: !!address,
 			refetchInterval: 1000,

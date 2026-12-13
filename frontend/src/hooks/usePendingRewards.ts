@@ -13,7 +13,7 @@ export function usePendingRewards() {
 		address: CONTRACT_ADDRESSES.staking as `0x${string}`,
 		abi: STAKING_ABI,
 		functionName: 'earned',
-		args: [address],
+		args: address ? [address] : undefined,
 		query: {
 			enabled: !!address,
 			refetchInterval: 3000,
