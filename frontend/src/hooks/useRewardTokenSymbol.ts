@@ -7,17 +7,13 @@ export function useRewardTokenSymbol() {
 		isLoading,
 		error,
 	} = useReadContract({
-		address: CONTRACT_ADDRESSES.rewardToken as `0x${string}`,
+		address: CONTRACT_ADDRESSES.rewardToken,
 		abi: REWARD_TOKEN_ABI,
 		functionName: 'symbol',
-	}) as {
-		data?: string;
-		isLoading: boolean;
-		error: unknown;
-	};
+	});
 
 	return {
-		symbol: symbol || 'RWT', // default ot 'RWT' if not loaded
+		symbol: symbol || 'RWT', // default to 'RWT' if not loaded
 		isLoading,
 		error,
 	};

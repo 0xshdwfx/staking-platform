@@ -9,7 +9,7 @@ import { CONTRACT_ADDRESSES, STAKING_ABI } from '../config/contracts';
 export function useUnstake() {
 	const { address } = useAccount();
 	const { data: paused } = useReadContract({
-		address: CONTRACT_ADDRESSES.staking as `0x${string}`,
+		address: CONTRACT_ADDRESSES.staking,
 		abi: STAKING_ABI,
 		functionName: 'paused',
 	});
@@ -26,7 +26,7 @@ export function useUnstake() {
 		}
 
 		writeContract({
-			address: CONTRACT_ADDRESSES.staking as `0x${string}`,
+			address: CONTRACT_ADDRESSES.staking,
 			abi: STAKING_ABI,
 			functionName: 'unstake',
 			args: [amount],

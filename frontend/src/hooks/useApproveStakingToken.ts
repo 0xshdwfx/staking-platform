@@ -17,7 +17,7 @@ export function useApproveStakingToken() {
 
 	const approve = () => {
 		writeContract({
-			address: CONTRACT_ADDRESSES.stakingToken as `0x${string}`,
+			address: CONTRACT_ADDRESSES.stakingToken,
 			abi: STAKING_TOKEN_ABI,
 			functionName: 'approve',
 			args: [CONTRACT_ADDRESSES.staking, maxUint256],

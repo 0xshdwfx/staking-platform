@@ -11,19 +11,19 @@ export function useFaucetClaimStatus() {
 		error,
 		refetch,
 	} = useReadContract({
-		address: CONTRACT_ADDRESSES.faucet as `0x${string}`,
+		address: CONTRACT_ADDRESSES.faucet,
 		chainId: sepolia.id,
 		abi: STK_FAUCET_ABI,
 		functionName: 'hasClaimed',
-		args: [address],
-			query: {
-				enabled: Boolean(address),
-				refetchInterval: false,
-			},
+		args: address ? [address] : undefined,
+		query: {
+			enabled: !!address,
+			refetchInterval: false,
+		},
 	});
 
 	return {
-		hasClaimed: hasClaimed as boolean | undefined,
+		hasClaimed,
 		isLoading,
 		error,
 		refetch,

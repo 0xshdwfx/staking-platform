@@ -16,7 +16,7 @@ export function useEmergencyWithdrawal() {
 
 	const emergencyWithdrawal = () => {
 		writeContract({
-			address: CONTRACT_ADDRESSES.staking as `0x${string}`,
+			address: CONTRACT_ADDRESSES.staking,
 			abi: STAKING_ABI,
 			functionName: 'emergencyWithdrawal',
 			account: address,
