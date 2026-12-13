@@ -4,7 +4,7 @@ export const CONTRACT_ADDRESSES = {
 	rewardToken: '0x1606a42d56fEb56a837bb4BF831eA6Dc4249aE03',
 	staking: '0x40A264F64beedf051D82E73b5557b8d0FF24821F',
 	faucet: '0x96EAB11dFbdAD8f44cf6D3184DFA1fF4676c716f',
-};
+} as const;
 
 // ABI for the deployed STKFaucet contract
 export const STK_FAUCET_ABI = [
@@ -113,7 +113,7 @@ export const STK_FAUCET_ABI = [
 		name: 'OwnableUnauthorizedAccount',
 		inputs: [{ name: 'account', type: 'address', internalType: 'address' }],
 	},
-];
+] as const;
 
 // ABIs from the compiled contracts
 export const STAKING_ABI = [
@@ -676,7 +676,7 @@ export const STAKING_ABI = [
 		name: 'Staking__RewardAmountIsZero',
 		inputs: [],
 	},
-];
+] as const;
 
 export const REWARD_TOKEN_ABI = [
 	{ type: 'constructor', inputs: [], stateMutability: 'nonpayable' },
@@ -904,7 +904,7 @@ export const REWARD_TOKEN_ABI = [
 		name: 'OwnableUnauthorizedAccount',
 		inputs: [{ name: 'account', type: 'address', internalType: 'address' }],
 	},
-];
+] as const;
 
 export const STAKING_TOKEN_ABI = [
 	{ type: 'constructor', inputs: [], stateMutability: 'nonpayable' },
@@ -1072,4 +1072,4 @@ export const STAKING_TOKEN_ABI = [
 		name: 'ERC20InvalidSpender',
 		inputs: [{ name: 'spender', type: 'address', internalType: 'address' }],
 	},
-];
+] as const;
