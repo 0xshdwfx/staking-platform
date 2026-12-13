@@ -10,7 +10,7 @@ export function useStakingTokenBalance() {
 		error,
 		refetch,
 	} = useReadContract({
-		address: CONTRACT_ADDRESSES.stakingToken as `0x${string}`,
+		address: CONTRACT_ADDRESSES.stakingToken,
 		abi: STAKING_TOKEN_ABI,
 		functionName: 'balanceOf',
 		args: address ? [address] : undefined,
@@ -21,7 +21,7 @@ export function useStakingTokenBalance() {
 	});
 
 	return {
-		stakingTokenBalance: balance as bigint | undefined,
+		stakingTokenBalance: balance,
 		isLoading,
 		error,
 		refetch,

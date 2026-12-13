@@ -10,7 +10,7 @@ export function usePendingRewards() {
 		error,
 		refetch,
 	} = useReadContract({
-		address: CONTRACT_ADDRESSES.staking as `0x${string}`,
+		address: CONTRACT_ADDRESSES.staking,
 		abi: STAKING_ABI,
 		functionName: 'earned',
 		args: address ? [address] : undefined,
@@ -18,15 +18,10 @@ export function usePendingRewards() {
 			enabled: !!address,
 			refetchInterval: 3000,
 		},
-	}) as {
-		data?: bigint;
-		isLoading: boolean;
-		error: unknown;
-		refetch: Function;
-	};
+	});
 
 	return {
-		pendingRewards: pendingRewards as bigint | undefined,
+		pendingRewards,
 		isLoading,
 		error,
 		refetch,

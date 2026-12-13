@@ -5,7 +5,7 @@ export function useStakingTokenAllowance() {
 	const { address } = useAccount();
 
 	const { data: allowance, refetch } = useReadContract({
-		address: CONTRACT_ADDRESSES.stakingToken as `0x${string}`,
+		address: CONTRACT_ADDRESSES.stakingToken,
 		abi: STAKING_TOKEN_ABI,
 		functionName: 'allowance',
 		args: address ? [address, CONTRACT_ADDRESSES.staking] : undefined,
@@ -15,13 +15,10 @@ export function useStakingTokenAllowance() {
 			refetchOnMount: true,
 			refetchOnWindowFocus: true,
 		},
-	}) as {
-		data?: bigint;
-		refetch: Function;
-	};
+	});
 
 	return {
-		allowance: allowance as bigint | undefined,
+		allowance,
 		refetch,
 	};
 }

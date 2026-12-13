@@ -17,14 +17,14 @@ export function useStake() {
 	const { address } = useAccount();
 	const { data: emergencyWithdrawn, refetch: refetchEmergencyWithdrawn } =
 		useReadContract({
-			address: CONTRACT_ADDRESSES.staking as `0x${string}`,
+			address: CONTRACT_ADDRESSES.staking,
 			abi: STAKING_ABI,
 			functionName: 'emergencyWithdrawn',
 			args: address ? [address] : undefined,
 			query: { enabled: !!address, refetchInterval: false },
 		});
 	const { data: paused, refetch: refetchPaused } = useReadContract({
-		address: CONTRACT_ADDRESSES.staking as `0x${string}`,
+		address: CONTRACT_ADDRESSES.staking,
 		abi: STAKING_ABI,
 		functionName: 'paused',
 	});
@@ -51,7 +51,7 @@ export function useStake() {
 		}
 
 		writeContract({
-			address: CONTRACT_ADDRESSES.staking as `0x${string}`,
+			address: CONTRACT_ADDRESSES.staking,
 			abi: STAKING_ABI,
 			functionName: 'stake',
 			args: [amount],

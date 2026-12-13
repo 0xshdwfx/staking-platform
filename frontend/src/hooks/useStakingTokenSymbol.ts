@@ -7,14 +7,10 @@ export function useStakingTokenSymbol() {
 		isLoading,
 		error,
 	} = useReadContract({
-		address: CONTRACT_ADDRESSES.stakingToken as `0x${string}`,
+		address: CONTRACT_ADDRESSES.stakingToken,
 		abi: STAKING_TOKEN_ABI,
 		functionName: 'symbol',
-	}) as {
-		data?: string;
-		isLoading: boolean;
-		error: unknown;
-	};
+	});
 
 	return {
 		symbol: symbol || 'STK', // default to 'STK' if not loaded

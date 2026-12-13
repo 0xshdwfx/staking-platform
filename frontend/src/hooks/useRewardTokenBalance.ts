@@ -10,7 +10,7 @@ export function useRewardTokenBalance() {
 		error,
 		refetch,
 	} = useReadContract({
-		address: CONTRACT_ADDRESSES.rewardToken as `0x${string}`,
+		address: CONTRACT_ADDRESSES.rewardToken,
 		abi: REWARD_TOKEN_ABI,
 		functionName: 'balanceOf',
 		args: address ? [address] : undefined,
@@ -21,7 +21,7 @@ export function useRewardTokenBalance() {
 	});
 
 	return {
-		rewardTokenBalance: balance as bigint | undefined,
+		rewardTokenBalance: balance,
 		isLoading,
 		error,
 		refetch,
