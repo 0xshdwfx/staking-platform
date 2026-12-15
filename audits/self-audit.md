@@ -130,6 +130,24 @@ Assumptions:
 5. **Coverage** with `forge coverage`.
 6. **Static checks**: `forge fmt --check` and `forge lint`.
 
+### Automated analysis
+
+| Tool | Version | Command |
+|------|---------|---------|
+| Slither | 0.11.6 | `slither . --filter-paths "lib\|test\|script"` (run in `contracts/`) |
+| forge lint | Foundry 1.10.1 | `forge lint` |
+
+**Results:** Slither ran 102 detectors over the in-scope contracts and reported 6 results, all `naming-convention` (informational). It found no security issues. `forge lint` is clean.
+
+**Triage:**
+
+| Result | Location | Decision | Reason |
+|--------|----------|----------|--------|
+| `STAKING_TOKEN`, `REWARD_TOKEN`, `CLAIM_AMOUNT` not in mixedCase | `Staking.sol`, `STKFaucet.sol` | Won't fix | These are `immutable` variables. SCREAMING_SNAKE_CASE is the common convention for immutables and the style `forge lint` enforces, so renaming them would trade one warning for another. |
+| `_user` parameters not in mixedCase | `Staking.earned`, `Staking.getUserInfo` | Won't fix | The leading underscore for function parameters is a widely used Solidity convention and is applied consistently across the codebase. |
+
+*Aderyn was considered but is retired and no longer maintained, so it was not used.*
+
 ---
 
 ## 6. Severity classification
@@ -399,3 +417,4 @@ Static checks: `forge fmt --check` passes. `forge lint` on `src/` reports one no
 <!-- 3-5 sentences: overall state, the most important issue, and what you would do next. -->
 
 The one serious bug found (H-01, a seconds-vs-days unit error) is fixed and covered by a known-answer test and fuzz tests. The current reward-per-token accounting was reviewed and no new High or Medium issues were found. The remaining items are a pause design trade-off (L-01) and informational or gas notes, most of which are already documented in the README. Before any real-value deployment, the protocol would need a capped or pre-funded reward source, two-step ownership with a timelock, and an independent audit. The Sepolia deployment has since been redeployed from the fixed code (2026-12-12), so the live demo no longer has H-01.
+
